@@ -64,6 +64,8 @@ DEVELOPMENT_TEAM = YOURTEAMID
 FITLIFE_BUNDLE_ID = com.yourcompany.fitlife
 ```
 
+Проект напрямую использует `FITLIFE_*` из локального конфига: идентификаторы, серверные URL, auth domain и callback scheme. Дополнительные aliases не нужны. Для серверных URL сохраняйте запись `https:/$()/…`, чтобы `//` не стало комментарием xcconfig. Существующий `Config/Local.xcconfig` не перезаписывайте примером.
+
 App Group и CloudKit ID автоматически выводятся из Bundle ID:
 
 | Назначение | Значение |
@@ -115,6 +117,7 @@ xcodebuild -project FitLife.xcodeproj -scheme FitLife \
 
 Разбор частых ошибок:
 
+- **`Application Group … is not available` / `Failed Registering Bundle Identifier` / `No profiles … were found`:** проверьте, что `DEVELOPMENT_TEAM` в `Config/Local.xcconfig` совпадает с командой, которой принадлежат Bundle ID и App Group. Укажите эту же Team и Automatically manage signing для FitLife, FitLifeWidgets и FitLifeWatch. После обновления настроек выполните `xcodegen generate` и откройте `FitLife.xcodeproj`. Для Personal Team выберите FitLife Personal; полная схема использует iCloud/Push. Если идентификаторы недоступны выбранной команде, проверьте их регистрацию в Apple Developer. Перегенерация проекта не меняет владельца Apple identifiers и не устраняет отказ provisioning. При обновлении установленного приложения сохраняйте прежние значения идентификаторов и Team.
 - **`Build input files cannot be found` после переключения ветки и `Cannot find type ... in scope`:** проверьте, что открыт проект из нужного checkout, закройте его и выполните `xcodegen generate`, затем `open FitLife.xcodeproj`. Каталог `*.xcodeproj` исключён из Git, поэтому переключение ветки не обновляет его список исходников. Например, старый проект может ссылаться на отсутствующие в выбранной ветке `NutritionToolsView.swift` / `FoodBarcodeScanner.swift` и одновременно не включать существующие `AccountSession.swift`, `AccountTrainingViewModel.swift`, `RemoteTrainingClient.swift`, `AppleServerCryptography.swift`. Генерация из актуального `project.yml` согласует состав файлов. Если Xcode продолжает показывать прежние ошибки, выполните Product → Clean Build Folder и соберите заново. Не создавайте заглушки отсутствующих файлов и не добавляйте исходники вручную в старый проект; сохраните существующий `Config/Local.xcconfig` и пользовательское хранилище.
 - **`unable to type-check this expression in reasonable time` в ExerciseProgressTests:** обновите исходники через `git pull --ff-only` и повторите `swift test`. Извлечение optional, расчёт ожидаемого 1ПМ и проверка разницы теперь разделены на типизированные `Double`-выражения; допуск теста не изменён. В ExerciseLibraryTests вложенный `#require` также вынесен перед JSON encoding. Если ошибка возникла в `setup-macos.sh`, после успешных тестов повторите скрипт: при сбое `swift test` он останавливается до генерации проекта.
 - **Нет GlassEffectContainer / glass styles:** проверьте выбранный Xcode, SDK и iOS/watchOS deployment target 26.0. Не заменяйте эффект blur-реализацией.

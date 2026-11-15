@@ -53,16 +53,60 @@ for path in ['Authentication/wwwroot/auth-ui.js',
     assert not re.search(r'fitness[\s_-]*tracker', (ROOT / path).read_text(), re.I), f'Old branding: {path}'
 
 # FitLife build settings derive signing identities directly, without aliases.
-settings = dict(re.findall(r'^([A-Z_]+)\s*=\s*(.*?)\s*$',
+settings = dict(re.findall(r'^([A-Z_]+)[ \t]*=[ \t]*(.*?)[ \t]*$',
                           (ROOT / 'Config/Base.xcconfig').read_text(), re.M))
 assert not any(key.startswith(('FITSESSION_', 'FITNESS_TRACKER_')) for key in settings)
 assert settings['FITLIFE_BUNDLE_ID'] == 'com.example.fitlife'
 def expand(value, variables):
-    return re.sub(r'\$\(([^)]+)\)', lambda match: expand(variables[match[1]], variables), value)
+    return re.sub(r'\$\(([^)]*)\)',
+                  lambda match: expand(variables[match[1]], variables) if match[1] else '', value)
 
-fixture = settings | {'FITLIFE_BUNDLE_ID': 'org.owner.app'}
-assert expand(fixture['FITLIFE_APP_GROUP'], fixture) == 'group.org.owner.app'
-assert expand(fixture['FITLIFE_CLOUD_CONTAINER'], fixture) == 'iCloud.org.owner.app'
+assert (ROOT / 'Config/Base.xcconfig').read_text().splitlines()[-1] == '#include? "Local.xcconfig"'
+assert settings['FITLIFE_AUTH_URL'] == settings['FITLIFE_BACKEND_URL'] == ''
+local = settings | {
+    'FITLIFE_BUNDLE_ID': 'org.owner.app',
+    'FITLIFE_AUTH_URL': 'https:/$()/auth.example.com/',
+    'FITLIFE_BACKEND_URL': 'https:/$()/api.example.com/',
+    'FITLIFE_AUTH_DOMAIN': 'login.example.com',
+}
+expected = {
+    'BUNDLE_ID': 'org.owner.app',
+    'APP_GROUP': 'group.org.owner.app',
+    'CLOUD_CONTAINER': 'iCloud.org.owner.app',
+    'AUTH_URL': 'https://auth.example.com/',
+    'BACKEND_URL': 'https://api.example.com/',
+    'AUTH_DOMAIN': 'login.example.com',
+    'AUTH_CALLBACK_SCHEME': 'org.owner.app',
+}
+for suffix, value in expected.items():
+    assert expand(local['FITLIFE_' + suffix], local) == value, suffix
+for target, suffix in [('FitLife', ''), ('FitLifeWidgets', '.widgets'),
+                       ('FitLifeWatch', '.watchkitapp'), ('FitLifeTests', '.tests'),
+                       ('FitLifeUITests', '.uitests')]:
+    identifier = spec['targets'][target]['settings']['base']['PRODUCT_BUNDLE_IDENTIFIER']
+    assert expand(identifier, local) == 'org.owner.app' + suffix
+app = plistlib.loads((ROOT / 'Config/App-Info.plist').read_bytes())
+assert expand(app['FitLifeAuthenticationURL'], local) == expected['AUTH_URL']
+assert expand(app['FitLifeBackendURL'], local) == expected['BACKEND_URL']
+assert expand(app['FitLifeAuthenticationCallbackScheme'], local) == expected['AUTH_CALLBACK_SCHEME']
+watch = plistlib.loads((ROOT / 'Config/Watch-Info.plist').read_bytes())
+assert expand(watch['WKCompanionAppBundleIdentifier'], local) == expected['BUNDLE_ID']
+entitlements = plistlib.loads((ROOT / 'Config/App.entitlements').read_bytes())
+assert expand(entitlements['com.apple.developer.associated-domains'][0], local) == 'webcredentials:login.example.com'
+for fixture in [local, local | {'FITLIFE_APP_GROUP': 'group.owner.existing',
+                               'FITLIFE_CLOUD_CONTAINER': 'iCloud.owner.existing',
+                               'FITLIFE_AUTH_CALLBACK_SCHEME': 'org.owner.callback'}]:
+    expected_group = expand(fixture['FITLIFE_APP_GROUP'], fixture)
+    for name in ['App', 'PersonalTeam', 'Widgets']:
+        entitlement = plistlib.loads((ROOT / f'Config/{name}.entitlements').read_bytes())
+        assert expand(entitlement['com.apple.security.application-groups'][0], fixture) == expected_group
+    for name in ['App', 'Widgets']:
+        info = plistlib.loads((ROOT / f'Config/{name}-Info.plist').read_bytes())
+        assert expand(info['FitLifeAppGroup'], fixture) == expected_group
+    container = entitlements['com.apple.developer.icloud-container-identifiers'][0]
+    assert expand(container, fixture) == expand(fixture['FITLIFE_CLOUD_CONTAINER'], fixture)
+    callback = app['CFBundleURLTypes'][1]['CFBundleURLSchemes'][0]
+    assert expand(callback, fixture) == expand(fixture['FITLIFE_AUTH_CALLBACK_SCHEME'], fixture)
 
 # Compose, example configuration and executable defaults must name the same neutral databases.
 compose = yaml.safe_load((ROOT / 'compose.yml').read_text())
