@@ -78,7 +78,8 @@ internal static class TrainingMapping
             WorkoutId = value.WorkoutID,
             Position = index,
             Date = reading.Date,
-            BeatsPerMinute = reading.BeatsPerMinute
+            BeatsPerMinute = reading.BeatsPerMinute,
+            WorkoutExerciseID = reading.WorkoutExerciseID
         }).ToList()
     };
 
@@ -191,7 +192,7 @@ internal static class TrainingMapping
                 Mode = value.Mode,
                 Origin = value.Origin,
                 Readings = value.Readings.OrderBy(x => x.Position).Select(x => new HeartRateReadingData
-                { Date = x.Date, BeatsPerMinute = x.BeatsPerMinute }).ToList()
+                { Date = x.Date, BeatsPerMinute = x.BeatsPerMinute, WorkoutExerciseID = x.WorkoutExerciseID }).ToList()
             });
         }
         var rows = await database.Exercises.AsNoTracking().Where(x => x.OwnerId == owner && x.Kind == kind && x.AggregateId == id)

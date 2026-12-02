@@ -12,14 +12,18 @@ public enum HeartRateRecordingOrigin: String, Codable, Sendable {
 public struct HeartRateReading: Codable, Hashable, Sendable, Identifiable {
   public let date: Date
   public let beatsPerMinute: Double
+  /// The workout row selected when this measurement was received; nil for unassigned samples.
+  public let workoutExerciseID: UUID?
   public var id: Date { date }
-  public init(date: Date, beatsPerMinute: Double) {
+  public init(date: Date, beatsPerMinute: Double, workoutExerciseID: UUID? = nil) {
     self.date = date
     self.beatsPerMinute = beatsPerMinute
+    self.workoutExerciseID = workoutExerciseID
   }
   public var isValid: Bool {
     date.timeIntervalSince1970.isFinite && beatsPerMinute.isFinite
       && (1...300).contains(beatsPerMinute)
+      && workoutExerciseID != UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
   }
   public func isFresh(at date: Date, maximumAge: TimeInterval = 15) -> Bool {
     guard maximumAge.isFinite, maximumAge >= 0 else { return false }
@@ -74,6 +78,7 @@ public struct HeartRateRecording: Codable, Equatable, Sendable {
   {
     guard workout.id == workoutID, workout.status == .active,
       reading.isValid, reading.date >= workout.startedAt,
+      reading.workoutExerciseID.map({ id in workout.exercises.contains { $0.id == id } }) ?? true,
       !workout.pauses.contains(where: { ($0.startedAt...$0.endedAt).contains(reading.date) })
     else { return false }
     if let last = readings.last, reading.date.timeIntervalSince(last.date) < 5 { return false }

@@ -134,6 +134,11 @@ def cases():
     add('pulse-mi-fitness', 7, True, [(['origin'], 'miFitnessCloud')])
     add('pulse-mi-fitness-wrong-mode', 7, False, [(['origin'], 'miFitnessCloud'), (['mode'], 'bluetooth')])
     add('pulse-unknown-origin', 7, False, [(['origin'], 'unknown')])
+    add('pulse-empty-exercise-id', 7, False, [(['readings', 0, 'workoutExerciseID'], str(UUID(int=0)))])
+    add('pulse-invalid-exercise-id', 7, False, [(['readings', 0, 'workoutExerciseID'], 'not-a-uuid')])
+    add('pulse-unassigned-exercise', 7, True, [(['readings', 0, 'workoutExerciseID'], None)])
+    add('pulse-missing-exercise', 7, True,
+        transform=lambda value: value['readings'][0].pop('workoutExerciseID', None))
     add('pulse-wrong-origin-mode', 7, False, [(['mode'], 'bluetooth')])
     add('pulse-same-timestamps', 7, False, [(['readings', 1, 'date'], fixtures[7]['value']['readings'][0]['date'])])
     add('pulse-reversed-timestamps', 7, False, [(['readings', 1, 'date'], start)])

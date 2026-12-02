@@ -241,6 +241,9 @@ public sealed record HeartRateReadingData
     public required double Date { get; init; }
     /// <summary>Измеренный пульс в BPM, от 1 до 300.</summary>
     public required double BeatsPerMinute { get; init; }
+    /// <summary>UUID строки упражнения в тренировке; null у прежних и непривязанных измерений.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? WorkoutExerciseID { get; init; }
 }
 
 /// <summary>Сохранённый пульс с режимом, источником и упорядоченными измерениями.</summary>

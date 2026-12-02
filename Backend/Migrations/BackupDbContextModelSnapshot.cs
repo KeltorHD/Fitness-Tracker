@@ -678,6 +678,9 @@ namespace FitLife.Backend.Migrations
                     b.Property<double>("Date")
                         .HasColumnType("double precision");
 
+                    b.Property<Guid?>("WorkoutExerciseID")
+                        .HasColumnType("uuid");
+
                     b.HasKey("OwnerId", "WorkoutId", "Position");
 
                     b.ToTable("TrainingHeartRateReading");

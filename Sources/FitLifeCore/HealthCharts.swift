@@ -112,17 +112,20 @@ public struct HeartRateChartPoint: Identifiable, Equatable, Sendable {
   ) -> [Self] {
     guard maximumPoints >= 2 else { return [] }
     var previous: Date?
+    var previousExerciseID: UUID?
     var segment = 0
     let points = readings.filter(\.isValid).sorted { $0.date < $1.date }.compactMap {
       reading -> Self? in
       if previous == reading.date { return nil }
       if let previous,
         reading.date.timeIntervalSince(previous) > gap
+          || reading.workoutExerciseID != previousExerciseID
           || pauses.contains(where: { $0.startedAt >= previous && $0.startedAt <= reading.date })
       {
         segment += 1
       }
       previous = reading.date
+      previousExerciseID = reading.workoutExerciseID
       return Self(reading: reading, segment: segment)
     }
     guard points.count > maximumPoints else { return points }

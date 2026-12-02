@@ -104,7 +104,9 @@ import Foundation
     let live = try HeartRateRecording(
       workoutID: completed.id, mode: .appleHealth,
       readings: [
-        HeartRateReading(date: start.addingTimeInterval(5.1234567), beatsPerMinute: 93.125),
+        HeartRateReading(
+          date: start.addingTimeInterval(5.1234567), beatsPerMinute: 93.125,
+          workoutExerciseID: row.id),
         HeartRateReading(date: start.addingTimeInterval(11.5), beatsPerMinute: 105.75),
       ], origin: .liveHealthKit)
     let bluetooth = try HeartRateRecording(

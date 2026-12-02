@@ -286,6 +286,8 @@ public sealed class TrainingHeartRateReading
     public double Date { get; set; }
     /// <summary>Измеренный пульс в BPM, от 1 до 300.</summary>
     public double BeatsPerMinute { get; set; }
+    /// <summary>UUID строки упражнения; сохраняется вместе с измерением и не меняет его владельца.</summary>
+    public Guid? WorkoutExerciseID { get; set; }
 }
 
 /// <summary>Настраивает составные ключи владельцев, порядок дочерних строк и каскады удаления.</summary>

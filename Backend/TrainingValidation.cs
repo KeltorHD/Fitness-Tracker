@@ -54,6 +54,7 @@ internal static class TrainingValidation
                 foreach (var reading in heart.Readings)
                 {
                     Time(reading.Date);
+                    Check(reading.WorkoutExerciseID is null || reading.WorkoutExerciseID != Guid.Empty);
                     Check(double.IsFinite(reading.BeatsPerMinute) && reading.BeatsPerMinute is >= 1 and <= 300 && reading.Date > previous);
                     previous = reading.Date;
                 }
