@@ -17,6 +17,7 @@ import Observation
   private(set) var healthReadFailed = false
   private(set) var recording: HeartRateRecording? { didSet { rebuildChart() } }
   private(set) var chartPoints: [HeartRateChartPoint] = []
+  private(set) var exerciseChartPoints: [UUID: [HeartRateChartPoint]] = [:]
   private(set) var preparingRecording = false
   private(set) var live = LiveHeartRateSnapshot() { didSet { onHeartRateChange?() } }
   private(set) var startingLive = false
@@ -54,6 +55,16 @@ import Observation
   @ObservationIgnored private var backgroundWorkCancelled = false
   @ObservationIgnored private var liveRequest: UUID?
   @ObservationIgnored private var liveWorkoutID: UUID?
+  @ObservationIgnored private var exerciseFocus: [(date: Date, rowID: UUID?)] = []
+
+  /// Keep measurement-time context so a delayed packet is not assigned to a newly selected row.
+  func focusExercise(_ rowID: UUID?, workoutID: UUID) {
+    guard let workout, workout.id == workoutID,
+      rowID == nil || workout.exercises.contains(where: { $0.id == rowID }),
+      exerciseFocus.last?.rowID != rowID
+    else { return }
+    exerciseFocus.append((now(), rowID))
+  }
 
   init(
     health: any HealthMetricsReading, sensor: any HeartRateBluetooth,
@@ -166,6 +177,7 @@ import Observation
     loadTask?.cancel()
     self.workout = workout
     recording = nil
+    exerciseFocus = []
     lastQueuedAt = nil
     preparingRecording = workout != nil
     guard let workout else { return }
@@ -203,13 +215,25 @@ import Observation
   private func rebuildChart() {
     chartPoints = HeartRateChartPoint.make(
       readings: recording?.readings ?? [], pauses: workout?.pauses ?? [])
+    let grouped = Dictionary(grouping: recording?.readings ?? [], by: \.workoutExerciseID)
+    exerciseChartPoints = Dictionary(
+      uniqueKeysWithValues: grouped.compactMap { id, readings in
+        guard let id else { return nil }
+        return (id, HeartRateChartPoint.make(readings: readings, pauses: workout?.pauses ?? []))
+      })
   }
   private func append(
     _ reading: HeartRateReading, to workout: Workout, recording original: HeartRateRecording
   ) {
     var recording = original
     do {
-      if try recording.append(reading, to: workout) {
+      let rowID = exerciseFocus.last(where: { $0.date <= reading.date })?.rowID
+      let assigned = HeartRateReading(
+        date: reading.date, beatsPerMinute: reading.beatsPerMinute,
+        workoutExerciseID: rowID.flatMap { id in
+          workout.exercises.contains(where: { $0.id == id }) ? id : nil
+        })
+      if try recording.append(assigned, to: workout) {
         self.recording = recording
         if lastQueuedAt == nil || reading.date.timeIntervalSince(lastQueuedAt ?? reading.date) >= 15
         {

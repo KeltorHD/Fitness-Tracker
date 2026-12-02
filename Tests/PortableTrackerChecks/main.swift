@@ -93,6 +93,7 @@ private actor RecordingStub: HeartRateRecordingRepository {
 
 @main private struct PortableTrackerChecks {
   @MainActor static func main() async throws {
+    try await checkExerciseContextAndRecents()
     try expect(AppIdentifiers.storeConfiguration == "Workouts", "Current workout store")
     try expect(AppIdentifiers.heartRateDirectory == "FitLife/HeartRate", "Current pulse directory")
     try expect(AppIdentifiers.watchArchiveFileName == "FitLife-watch.json", "Current Watch archive")
@@ -370,4 +371,86 @@ private actor RecordingStub: HeartRateRecordingRepository {
       "Portable tracker behavior: recording, pause, persistence failure/retry, mode races, permissions, history and file integrity passed (no Apple SDK)."
     )
   }
+
+  @MainActor private static func checkExerciseContextAndRecents() async throws {
+    let suite = "FitLife.ExerciseContext.\(UUID().uuidString)"
+    guard let defaults = UserDefaults(suiteName: suite) else {
+      throw CheckFailure(message: "defaults")
+    }
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let clock = ExerciseClock()
+    let health = HealthStub()
+    let sensor = SensorStub()
+    let repository = RecordingStub()
+    let tracker = TrackerViewModel(
+      health: health, sensor: sensor, recordings: repository,
+      defaults: defaults, errorMessage: { _, _, fallback in fallback }, now: { clock.date })
+    tracker.selectMode(.bluetooth)
+    guard
+      let chest = ExerciseLibrary.entries.first(where: {
+        $0.group == .chest && $0.equipment == .barbell
+      }),
+      let back = ExerciseLibrary.entries.first(where: { $0.group == .back })
+    else { throw CheckFailure(message: "catalog fixtures") }
+    let first = WorkoutExercise(exercise: chest.exercise)
+    let second = WorkoutExercise(exercise: back.exercise)
+    var workout = Workout(
+      name: "Context", startedAt: clock.date.addingTimeInterval(-30),
+      exercises: [first, second])
+    tracker.attach(workout)
+    await tracker.flush()
+    tracker.focusExercise(first.id, workoutID: workout.id)
+    sensor.emit(HeartRateReading(date: clock.date, beatsPerMinute: 100))
+    clock.date = clock.date.addingTimeInterval(10)
+    tracker.focusExercise(second.id, workoutID: workout.id)
+    // Arrives after the switch, but its measurement time belongs to the previous row.
+    sensor.emit(HeartRateReading(date: clock.date.addingTimeInterval(-5), beatsPerMinute: 110))
+    sensor.emit(HeartRateReading(date: clock.date, beatsPerMinute: 120))
+    tracker.focusExercise(UUID(), workoutID: workout.id)
+    clock.date = clock.date.addingTimeInterval(5)
+    sensor.emit(HeartRateReading(date: clock.date, beatsPerMinute: 130))
+    await tracker.flush()
+    let saved = try await tracker.recording(for: workout.id)
+    try expect(
+      saved?.readings.compactMap(\.workoutExerciseID) == [
+        first.id, first.id, second.id, second.id,
+      ],
+      "Measurement time preserves exercise identity across delayed delivery; invalid focus is ignored"
+    )
+    try expect(
+      HeartRateChartPoint.make(readings: saved?.readings ?? []).map(\.segment) == [0, 0, 1, 1],
+      "Charts split lines when the selected exercise changes")
+    workout.exercises[0].sets[0].completedAt = workout.startedAt.addingTimeInterval(1)
+    workout.exercises[1].sets[0].completedAt = workout.startedAt.addingTimeInterval(2)
+    try WorkoutEngine.finish(&workout, at: clock.date.addingTimeInterval(1))
+    tracker.attach(nil)
+    await tracker.flush()
+    let detail = WorkoutHeartRateViewModel(tracker: tracker)
+    await detail.load(workout, importHealth: false, exerciseRowID: first.id)
+    try expect(
+      detail.report?.average == 105 && detail.points.count == 2,
+      "History loads only the selected exercise's saved samples")
+    let library = ExerciseLibraryViewModel(groups: [.chest])
+    library.updateHistory([workout], links: [])
+    try expect(
+      library.recentExercises.map(\.id) == [chest.id], "Recents respect initial muscle filters")
+    try expect(
+      !library.catalogResults.contains { $0.id == chest.id },
+      "Recents are not duplicated in the catalog")
+    library.equipment = [.barbell]
+    try expect(
+      library.recentExercises.map(\.id) == [chest.id], "Equipment combines with recent ordering")
+    library.search = "no-match-for-recent-exercises"
+    try expect(library.recentExercises.isEmpty, "Search also filters recents")
+    library.reset()
+    try expect(
+      library.recentExercises.map(\.id) == [back.id, chest.id],
+      "Recency sorts by last completed set")
+    library.updateHistory([], links: [])
+    try expect(library.recentExercises.isEmpty, "Switching account/history clears recents")
+  }
+}
+
+@MainActor private final class ExerciseClock {
+  var date = Date(timeIntervalSince1970: 1_700_000_100)
 }

@@ -142,6 +142,7 @@ python3 Tests/TrainingContractChecks/validation-cases.py --verify
   Apple/Services/LocalHeartRateRepository.swift Apple/Services/HeartRateBluetooth.swift Apple/Services/LiveHeartRate.swift \
   Apple/Services/ServiceError.swift Apple/Features/TrackerViewModel.swift \
   Apple/Features/WorkoutHeartRateViewModel.swift Apple/Features/TrackerDeviceProfile.swift \
+  Apple/Features/ExerciseLibraryViewModel.swift \
   Apple/Shared/AppIdentifiers.swift \
   Tests/PortableTrackerChecks/main.swift \
   -o "$bin_path/portable-tracker-checks"

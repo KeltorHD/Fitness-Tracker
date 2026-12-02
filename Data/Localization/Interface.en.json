@@ -1442,5 +1442,11 @@
   "Связать упражнения?": "Link exercises?",
   "Связь упражнений": "Exercise link",
   "Убрать связь": "Remove link",
-  "Упражнение недоступно": "Exercise unavailable"
+  "Упражнение недоступно": "Exercise unavailable",
+  "Недавние упражнения": "Recent exercises",
+  "Вся тренировка": "Whole workout",
+  "Обычно по вашей истории: %@ уд/мин": "Usual average from your history: %@ bpm",
+  "Тренировок для сравнения: %@": "Workouts compared: %@",
+  "Пока нет прошлых измерений для сравнения.": "No earlier measurements to compare yet.",
+  "Показаны только измерения, записанные при выбранном упражнении.": "Only measurements recorded while this exercise was selected are shown."
 }

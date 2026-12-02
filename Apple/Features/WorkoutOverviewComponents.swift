@@ -51,6 +51,7 @@ struct WorkoutSessionSummary: View {
 }
 
 struct WorkoutExerciseListRow: View {
+  @Environment(\.fitnessColorTheme) private var colorTheme
   @Environment(\.locale) private var locale
   let row: WorkoutExercise
   let index: Int
@@ -63,15 +64,37 @@ struct WorkoutExerciseListRow: View {
         .frame(minWidth: 20).accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 7) {
         Text(L10n.exerciseName(row.exercise, locale: locale)).font(.title3.weight(.semibold))
-        Text(
-          WorkoutExerciseSummary.text(
-            row, completedOnly: completedOnly, unit: unit, locale: locale,
-            numberLocale: L10n.numberLocale)
-        )
-        .font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        if completedOnly {
+          summary(row).foregroundStyle(.secondary)
+        } else {
+          ForEach(row.sets) { set in
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+              Image(systemName: set.isFullyCompleted ? "checkmark.circle.fill" : "circle")
+                .accessibilityHidden(true)
+              summary(WorkoutExercise(id: row.id, exercise: row.exercise, sets: [set]))
+            }
+            .foregroundStyle(set.isFullyCompleted ? colorTheme.accent : .secondary)
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(
+              set.isFullyCompleted ? colorTheme.accent.opacity(0.1) : Color.clear,
+              in: .rect(cornerRadius: 8)
+            )
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(
+              L10n.text(set.isFullyCompleted ? "Подход выполнен" : "Не выполнено", locale: locale))
+          }
+        }
       }.frame(maxWidth: .infinity, alignment: .leading)
       if showsThumbnail { WorkoutExerciseThumbnail(exercise: row.exercise) }
     }.foregroundStyle(.primary).padding(.vertical, 16).contentShape(.rect)
+  }
+  private func summary(_ row: WorkoutExercise) -> some View {
+    Text(
+      WorkoutExerciseSummary.text(
+        row, completedOnly: completedOnly, unit: unit,
+        locale: locale, numberLocale: L10n.numberLocale)
+    )
+    .font(.subheadline).fixedSize(horizontal: false, vertical: true)
   }
 }
 

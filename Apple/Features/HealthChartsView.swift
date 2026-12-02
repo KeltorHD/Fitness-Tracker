@@ -332,42 +332,63 @@ struct WorkoutLiveHeartRateChart: View {
   @Environment(AppStore.self) private var store
   @Environment(\.locale) private var locale
   let workoutID: UUID
+  var exerciseRowID: UUID? = nil
   var isExpanded = true
   var onToggle: (() -> Void)? = nil
   let openSettings: () -> Void
   let openCharts: () -> Void
   var compactHeader = false
   var chartHeight: CGFloat = 170
+  private var recordedPoints: [HeartRateChartPoint] {
+    guard store.tracker.recording?.workoutID == workoutID else { return [] }
+    guard let exerciseRowID else { return store.tracker.chartPoints }
+    return store.tracker.exerciseChartPoints[exerciseRowID] ?? []
+  }
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(alignment: .top, spacing: 8) {
-        CurrentHeartRateView(
-          tracker: store.tracker, health: store.healthCharts, compact: true,
-          showsDetails: isExpanded && !compactHeader,
-          openSettings: isExpanded ? nil : openSettings
-        )
-        .frame(maxWidth: .infinity, alignment: .leading)
         if let onToggle {
           Button(action: onToggle) {
-            Image(systemName: isExpanded ? "chevron.up" : "chevron.down").frame(
-              minWidth: 44, minHeight: 44)
+            HStack(alignment: .top, spacing: 8) {
+              CurrentHeartRateView(
+                tracker: store.tracker, health: store.healthCharts, compact: true,
+                showsDetails: isExpanded && !compactHeader
+              ).frame(maxWidth: .infinity, alignment: .leading)
+              Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                .foregroundStyle(.secondary).frame(minWidth: 44, minHeight: 44)
+            }.contentShape(.rect)
           }
-          .buttonStyle(.plain).foregroundStyle(.secondary)
+          .buttonStyle(.plain)
           .accessibilityLabel(
             L10n.text(
               isExpanded ? "Свернуть карточку пульса" : "Развернуть карточку пульса", locale: locale
             )
           )
           .accessibilityIdentifier("toggleWorkoutHeartRateCard")
+        } else {
+          CurrentHeartRateView(
+            tracker: store.tracker, health: store.healthCharts, compact: true,
+            showsDetails: isExpanded && !compactHeader, openSettings: openSettings
+          ).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        if !isExpanded, onToggle != nil {
+          Button(action: openSettings) {
+            Image(systemName: "slider.horizontal.3").frame(minWidth: 44, minHeight: 44)
+          }.buttonStyle(.plain).foregroundStyle(.secondary)
+            .accessibilityLabel(L10n.text("Настройки пульса", locale: locale))
+            .accessibilityIdentifier("openWorkoutTracker")
         }
       }
       if isExpanded {
-        if store.tracker.recording?.workoutID == workoutID, !store.tracker.chartPoints.isEmpty {
-          HeartRateLineChart(points: store.tracker.chartPoints).frame(height: chartHeight)
+        if !recordedPoints.isEmpty {
+          HeartRateLineChart(points: recordedPoints).frame(height: chartHeight)
             .accessibilityIdentifier("liveWorkoutHeartRateChart")
-        } else if !store.healthCharts.workoutPoints.isEmpty {
+        } else if exerciseRowID == nil, !store.healthCharts.workoutPoints.isEmpty {
           HeartRateLineChart(points: store.healthCharts.workoutPoints).frame(height: chartHeight)
             .accessibilityIdentifier("liveWorkoutHeartRateChart")
+        } else {
+          Text(L10n.text("Нет записанных измерений пульса.", locale: locale))
+            .font(.caption).foregroundStyle(.secondary)
         }
         if let error = store.tracker.error {
           Text(L10n.text(error, locale: locale)).font(.caption).foregroundStyle(.red)

@@ -7,15 +7,22 @@ import Observation
   private(set) var points: [HeartRateChartPoint] = []
   private(set) var loading = false
   private(set) var error: String?
+  private(set) var report: WorkoutHeartRateReport?
   @ObservationIgnored private let tracker: TrackerViewModel
   @ObservationIgnored private var requestID: UUID?
   init(tracker: TrackerViewModel) { self.tracker = tracker }
 
-  func load(_ workout: Workout, importHealth: Bool) async {
+  func load(
+    _ workout: Workout, importHealth: Bool, exerciseRowID: UUID? = nil,
+    history: [Workout] = [], links: [ExerciseLink] = []
+  ) async {
     let id = UUID()
     requestID = id
     loading = true
     error = nil
+    recording = nil
+    points = []
+    report = nil
     defer { if requestID == id { loading = false } }
     do {
       let value: HeartRateRecording?
@@ -26,9 +33,23 @@ import Observation
       }
       try Task.checkCancellation()
       guard requestID == id else { return }
-      let readings = (value?.readings ?? []).filter {
-        $0.date >= workout.startedAt && $0.date <= (workout.endedAt ?? .now)
+      var recordings: [UUID: HeartRateRecording] = [:]
+      for previous in WorkoutHeartRateReport.comparisonWorkouts(
+        for: workout,
+        exerciseRowID: exerciseRowID, history: history, links: links)
+      {
+        try Task.checkCancellation()
+        if let stored = try await tracker.recording(for: previous.id) {
+          recordings[previous.id] = stored
+        }
       }
+      try Task.checkCancellation()
+      guard requestID == id else { return }
+      let summary = WorkoutHeartRateReport(
+        workout: workout, exerciseRowID: exerciseRowID, recording: value,
+        history: history, recordings: recordings, links: links)
+      let readings = summary.readings
+      report = summary
       recording = try value.map {
         try HeartRateRecording(
           workoutID: $0.workoutID, mode: $0.mode, readings: readings, origin: $0.origin)

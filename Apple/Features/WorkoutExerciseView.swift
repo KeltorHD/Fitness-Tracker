@@ -89,6 +89,9 @@ struct WorkoutExerciseView: View {
     .tint(colorTheme.accent)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("workoutExerciseScreen")
+    .onChange(of: model.exerciseID, initial: true) {
+      store.tracker.focusExercise(model.exerciseID, workoutID: workoutID)
+    }
     .onChange(of: workout) { _, value in
       if let value { model.refresh(value) }
       numberPad.reconcile(value)
@@ -301,7 +304,8 @@ struct WorkoutExerciseView: View {
       }
       if showsHeartRate, !store.isDemoMode, store.active?.id == workout.id {
         WorkoutLiveHeartRateChart(
-          workoutID: workout.id, isExpanded: heartRateExpanded && numberPad.field == nil,
+          workoutID: workout.id, exerciseRowID: row.id,
+          isExpanded: heartRateExpanded && numberPad.field == nil,
           onToggle: {
             numberPad.dismiss()
             withAnimation(reduceMotion ? nil : .smooth) { heartRateExpanded.toggle() }

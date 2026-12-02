@@ -1,6 +1,22 @@
 import XCTest
 
 final class FitLifeUITests: XCTestCase {
+  @MainActor func testHeartRateCardExpandsByTappingItsTitle() {
+    let app = launch()
+    XCTAssertTrue(app.buttons["workoutStartAction"].waitForExistence(timeout: 10))
+    app.buttons["workoutStartAction"].tap()
+    chooseFreeWorkout(in: app)
+    let toggle = app.buttons["toggleWorkoutHeartRateCard"]
+    XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["openHealthCharts"].exists)
+    // The title/value area is well to the left of the chevron.
+    toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
+    XCTAssertTrue(app.buttons["openHealthCharts"].waitForExistence(timeout: 5))
+    toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
+    XCTAssertTrue(app.buttons["openHealthCharts"].waitForNonExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["openWorkoutTracker"].exists)
+  }
+
   @MainActor func testNutritionLogsSupplementsAndCountsOnlyProvidedNutrition() {
     let app = launch()
     let nutrition = app.segmentedControls["diarySection"].buttons["Питание"]

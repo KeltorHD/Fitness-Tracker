@@ -2,6 +2,7 @@ import FitLifeCore
 import SwiftUI
 
 struct ExerciseLibraryView: View {
+  @Environment(AppStore.self) private var store
   @Environment(\.locale) private var locale
   var onSelect: ((Exercise) -> Void)? = nil
   @State private var model: ExerciseLibraryViewModel
@@ -68,7 +69,7 @@ struct ExerciseLibraryView: View {
         Text(
           L10n.format(
             "Найдено: %@ · Фото и инструкции доступны без интернета",
-            String(model.results.count), locale: locale))
+            String(model.catalogResults.count + model.recentExercises.count), locale: locale))
       }
       Section {
         DisclosureGroup(L10n.text("Выбрать на схеме тела", locale: locale)) {
@@ -83,15 +84,34 @@ struct ExerciseLibraryView: View {
           systemImage: "exclamationmark.triangle",
           description: Text(L10n.text(error, locale: locale))
         )
-      } else if model.results.isEmpty {
+      } else if model.results.isEmpty && model.recentExercises.isEmpty {
         ContentUnavailableView.search(text: model.search)
         Button(L10n.text("Сбросить поиск и фильтры", locale: locale)) {
           model.reset()
         }
       }
-      ForEach(model.results) { entry in
+      if !model.recentExercises.isEmpty {
+        Section(L10n.text("Недавние упражнения", locale: locale)) {
+          ForEach(model.recentExercises) { exercise in
+            if let entry = ExerciseLibrary.entry(for: exercise.id, language: model.language) {
+              exerciseLink(entry)
+            } else {
+              NavigationLink {
+                ExerciseDetailView(exercise: exercise, onSelect: onSelect)
+              } label: {
+                VStack(alignment: .leading, spacing: 5) {
+                  Text(exercise.name).font(.headline)
+                  Text(L10n.text(exercise.muscle.title, locale: locale))
+                    .font(.caption).foregroundStyle(.secondary)
+                }
+              }
+            }
+          }
+        }.accessibilityIdentifier("recentExercises")
+      }
+      ForEach(model.catalogResults) { entry in
         if let group = entry.variantGroup {
-          let members = model.results.filter { $0.variantGroup?.id == group.id }
+          let members = model.catalogResults.filter { $0.variantGroup?.id == group.id }
           if members.first?.id == entry.id {
             DisclosureGroup(group.title) {
               ForEach(members) { member in
@@ -118,9 +138,15 @@ struct ExerciseLibraryView: View {
       text: $model.search, prompt: L10n.text("Название, мышца или инвентарь", locale: locale)
     )
     .accessibilityIdentifier("exerciseLibrary")
+    .onChange(of: store.workouts, initial: true) { updateHistory() }
+    .onChange(of: store.exerciseLinks) { updateHistory() }
     .onChange(of: locale, initial: true) {
       model.language = AppLanguage.system.resolved(preferredLanguages: [locale.identifier])
     }
+  }
+
+  private func updateHistory() {
+    model.updateHistory(onSelect == nil ? [] : store.workouts, links: store.exerciseLinks)
   }
 
   private func exerciseLink(_ entry: ExerciseLibraryEntry) -> some View {

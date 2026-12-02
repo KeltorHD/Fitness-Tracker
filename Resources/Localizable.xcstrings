@@ -3809,6 +3809,23 @@
         }
       }
     },
+    "Вся тренировка": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вся тренировка"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whole workout"
+          }
+        }
+      }
+    },
     "Всё время": {
       "extractionState": "manual",
       "localizations": {
@@ -12581,6 +12598,23 @@
         }
       }
     },
+    "Недавние упражнения": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недавние упражнения"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent exercises"
+          }
+        }
+      }
+    },
     "Недельная цель": {
       "extractionState": "manual",
       "localizations": {
@@ -13682,6 +13716,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volume, ml"
+          }
+        }
+      }
+    },
+    "Обычно по вашей истории: %@ уд/мин": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обычно по вашей истории: %@ уд/мин"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usual average from your history: %@ bpm"
           }
         }
       }
@@ -16185,6 +16236,23 @@
         }
       }
     },
+    "Пока нет прошлых измерений для сравнения.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока нет прошлых измерений для сравнения."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No earlier measurements to compare yet."
+          }
+        }
+      }
+    },
     "Пока нет рекордов": {
       "extractionState": "manual",
       "localizations": {
@@ -16215,6 +16283,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "No personal exercises yet"
+          }
+        }
+      }
+    },
+    "Показаны только измерения, записанные при выбранном упражнении.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показаны только измерения, записанные при выбранном упражнении."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only measurements recorded while this exercise was selected are shown."
           }
         }
       }
@@ -21723,6 +21808,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Workouts, plans, weight, saved heart rate, food and photos, water, goals, favorite foods, supplements and schedules sync automatically with your account. Offline changes upload when connected. Health sources are connected separately."
+          }
+        }
+      }
+    },
+    "Тренировок для сравнения: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тренировок для сравнения: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts compared: %@"
           }
         }
       }

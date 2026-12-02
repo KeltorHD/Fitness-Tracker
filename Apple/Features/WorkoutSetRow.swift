@@ -121,7 +121,9 @@ struct WorkoutSetRow<ContextActions: View>: View {
     .padding(.horizontal, WorkoutSetTableLayout.horizontalPadding)
     .padding(.vertical, typeSize.isAccessibilitySize ? 16 : 8)
     .background(
-      selected && set.completedAt == nil ? colorTheme.accent.opacity(0.09) : Color.clear,
+      set.completedAt != nil
+        ? colorTheme.accent.opacity(0.14)
+        : selected ? colorTheme.accent.opacity(0.09) : Color.clear,
       in: .rect(cornerRadius: 16)
     )
     .accessibilityElement(children: .contain)
@@ -160,14 +162,19 @@ struct WorkoutSetRow<ContextActions: View>: View {
   }
 
   private var indexLabel: some View {
-    Text(marker ?? String(index + 1))
-      .font(.callout.weight(selected ? .bold : set.completedAt != nil ? .semibold : .regular))
-      .monospacedDigit()
-      .foregroundStyle(
-        selected ? colorTheme.accent : set.completedAt != nil ? Color.primary : FitTheme.muted
-      )
-      .frame(maxWidth: .infinity, minHeight: 44)
-      .contentShape(.rect)
+    HStack(spacing: 3) {
+      if set.completedAt != nil {
+        Image(systemName: "checkmark").font(.caption2.bold()).accessibilityHidden(true)
+      }
+      Text(marker ?? String(index + 1))
+    }
+    .font(.callout.weight(selected ? .bold : set.completedAt != nil ? .semibold : .regular))
+    .monospacedDigit()
+    .foregroundStyle(
+      selected ? colorTheme.accent : set.completedAt != nil ? Color.primary : FitTheme.muted
+    )
+    .frame(maxWidth: .infinity, minHeight: 44)
+    .contentShape(.rect)
   }
 
   @ViewBuilder private var metadata: some View {
