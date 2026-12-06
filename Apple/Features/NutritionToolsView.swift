@@ -5,36 +5,80 @@ import SwiftUI
 struct NutritionWaterCard: View {
   @Environment(\.locale) private var locale
   @Environment(\.calendar) private var calendar
+  @Environment(\.fitnessColorTheme) private var theme
+  @State private var showsHistory = false
   let model: NutritionDiaryModel
   let date: Date
   let customAmount: () -> Void
+  let edit: (WaterEntry) -> Void
+  let delete: (WaterEntry) -> Void
+
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      HStack {
+    VStack(alignment: .leading, spacing: 16) {
+      HStack(alignment: .top) {
         Label(L10n.text("Вода", locale: locale), systemImage: "drop.fill").font(.headline)
-        Spacer()
-        Text(
-          L10n.format(
-            "%@ мл", model.waterToday.reduce(0) { $0 + $1.milliliters }.formatted(), locale: locale)
-        )
-        .font(.title3.bold()).monospacedDigit().accessibilityIdentifier("waterTotal")
+        Spacer(minLength: 8)
+        VStack(alignment: .trailing, spacing: 4) {
+          Text(L10n.format("%@ мл", model.waterTotal.formatted(), locale: locale))
+            .font(.title2.bold()).monospacedDigit().accessibilityIdentifier("waterTotal")
+          if let goal = model.goal?.waterMilliliters {
+            Text(L10n.format("Цель воды: %@ мл", goal.formatted(), locale: locale))
+              .font(.caption).foregroundStyle(.secondary)
+          }
+        }
       }
       if let goal = model.goal?.waterMilliliters {
-        ProgressView(value: min(model.waterToday.reduce(0) { $0 + $1.milliliters } / goal, 1))
-        Text(L10n.format("Цель воды: %@ мл", goal.formatted(), locale: locale)).font(.caption)
-          .foregroundStyle(.secondary)
+        ProgressView(value: min(model.waterTotal / goal, 1)).tint(theme.accent)
+          .accessibilityLabel(L10n.text("Вода", locale: locale))
       }
       ViewThatFits(in: .horizontal) {
         HStack { actions }
-        VStack(alignment: .leading) { actions }
-      }.buttonStyle(.bordered).controlSize(.small)
-      if let last = model.waterToday.first {
-        Button(
-          L10n.text("Убрать последнюю запись воды", locale: locale),
-          systemImage: "arrow.uturn.backward"
-        ) {
-          model.deleteWater(last)
-        }.font(.caption).accessibilityIdentifier("undoWater")
+        VStack(alignment: .leading, spacing: 8) { actions }
+      }.buttonStyle(.bordered).controlSize(.regular)
+      Button(L10n.text("Записать объём и время", locale: locale), action: customAmount)
+        .buttonStyle(.borderless).accessibilityIdentifier("logWater")
+      if model.waterToday.isEmpty {
+        Text(
+          L10n.text(
+            "Сегодняшние и прошлые приёмы воды можно записать с точным временем.", locale: locale)
+        )
+        .font(.caption).foregroundStyle(.secondary)
+      } else {
+        DisclosureGroup(isExpanded: $showsHistory) {
+          ForEach(model.waterToday) { entry in
+            HStack {
+              Button {
+                edit(entry)
+              } label: {
+                HStack {
+                  Text(entry.date, format: .dateTime.hour().minute())
+                    .foregroundStyle(.secondary)
+                  Spacer(minLength: 12)
+                  Text(L10n.format("%@ мл", entry.milliliters.formatted(), locale: locale))
+                    .fontWeight(.medium)
+                  Image(systemName: "pencil").font(.caption).foregroundStyle(.secondary)
+                }.padding(.vertical, 8).contentShape(.rect)
+              }.buttonStyle(.plain).accessibilityIdentifier("waterEntry_\(entry.id)")
+              Button(
+                L10n.text("Удалить запись воды", locale: locale), systemImage: "trash",
+                role: .destructive
+              ) {
+                delete(entry)
+              }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                .frame(minWidth: 44, minHeight: 44)
+            }
+          }
+        } label: {
+          Label(L10n.text("История воды за день", locale: locale), systemImage: "clock")
+            .font(.subheadline)
+        }.accessibilityIdentifier("waterHistory")
+        if let last = model.waterToday.first {
+          Button(
+            L10n.text("Убрать последнюю запись воды", locale: locale),
+            systemImage: "arrow.uturn.backward"
+          ) { model.deleteWater(last) }
+          .buttonStyle(.borderless).font(.caption).accessibilityIdentifier("undoWater")
+        }
       }
     }.fitCard()
   }
@@ -44,49 +88,68 @@ struct NutritionWaterCard: View {
         model.addWater(Double(amount), on: date, calendar: calendar)
       }.accessibilityIdentifier("addWater_\(amount)")
     }
-    Button(L10n.text("Другой объём", locale: locale), action: customAmount)
   }
 }
 
 struct NutritionWaterEditor: View {
   @Environment(\.locale) private var locale
-  @Environment(\.calendar) private var calendar
   @Environment(\.dismiss) private var dismiss
   let model: NutritionDiaryModel
-  let date: Date
-  @State private var amount = ""
-  @State private var error: String?
+  private let original: WaterEntry
   private let workspaceID: UUID
-  init(model: NutritionDiaryModel, date: Date) {
+  @State private var date: Date
+  @State private var amount: String
+  @State private var error: String?
+
+  init(model: NutritionDiaryModel, entry: WaterEntry) {
     self.model = model
-    self.date = date
+    original = entry
     workspaceID = model.workspaceID
+    _date = State(initialValue: entry.date)
+    _amount = State(initialValue: entry.milliliters > 0 ? String(entry.milliliters) : "")
   }
   var body: some View {
     Form {
-      TextField(L10n.text("Объём, мл", locale: locale), text: $amount).keyboardType(.decimalPad)
-      Button(L10n.text("Сохранить", locale: locale)) {
-        guard model.workspaceID == workspaceID else {
-          dismiss()
-          return
+      Section {
+        DatePicker(L10n.text("Дата и время", locale: locale), selection: $date)
+          .accessibilityIdentifier("waterDate")
+        HStack {
+          Text(L10n.text("Объём, мл", locale: locale))
+          TextField(L10n.text("Объём, мл", locale: locale), text: $amount)
+            .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+            .accessibilityIdentifier("waterAmount")
         }
-        do {
-          let value = try NutritionInput.number(amount)
-          try WaterEntry(date: date, milliliters: value).validate()
-          if model.addWater(value, on: date, calendar: calendar) {
-            dismiss()
-          } else {
-            error = model.error
-          }
-        } catch { self.error = error.localizedDescription }
+      } footer: {
+        Text(
+          L10n.text(
+            "Каждый приём сохраняется отдельно. Объём и время можно изменить в истории воды.",
+            locale: locale))
       }
       if let error { Text(L10n.text(error, locale: locale)).foregroundStyle(.red) }
-    }.navigationTitle(L10n.text("Записать воду", locale: locale))
+    }.scrollDismissesKeyboard(.interactively)
+      .navigationTitle(L10n.text("Записать воду", locale: locale))
+      .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(L10n.text("Отмена", locale: locale)) { dismiss() }
         }
+        ToolbarItem(placement: .confirmationAction) {
+          Button(L10n.text("Сохранить", locale: locale)) { save() }
+            .accessibilityIdentifier("saveWaterEntry")
+        }
       }
+  }
+  private func save() {
+    guard model.workspaceID == workspaceID else {
+      dismiss()
+      return
+    }
+    do {
+      let value = try NutritionInput.number(amount)
+      let entry = WaterEntry(id: original.id, date: date, milliliters: value)
+      try entry.validate()
+      if model.saveWater(entry) { dismiss() } else { error = model.error }
+    } catch { self.error = error.localizedDescription }
   }
 }
 

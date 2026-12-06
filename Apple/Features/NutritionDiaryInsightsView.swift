@@ -43,7 +43,7 @@ struct NutritionDiaryInsightsView: View {
   let goal: NutritionGoal?
   @State private var selected: Macro?
   private var hasTotals: Bool {
-    day.nutritionEntryCount == 0 || day.nutritionEntryCount > day.incompleteCount
+    day.nutritionEntryCount > day.incompleteCount
   }
   private var calories: String {
     L10n.format("%@ ккал", number(day.total.calories), locale: locale)
@@ -52,7 +52,11 @@ struct NutritionDiaryInsightsView: View {
   var body: some View {
     DiaryDisclosureCard(
       title: L10n.text("Баланс питания", locale: locale),
-      summary: hasTotals ? calories : L10n.text("КБЖУ не заполнены", locale: locale),
+      summary: hasTotals
+        ? calories
+        : L10n.text(
+          day.nutritionEntryCount == 0 ? "Нет записей питания" : "КБЖУ не заполнены", locale: locale
+        ),
       identifier: "expandNutritionInsights", expanded: $expanded
     ) {
       if hasTotals {
@@ -75,7 +79,12 @@ struct NutritionDiaryInsightsView: View {
         Text(L10n.text("На кольце — соотношение БЖУ в граммах.", locale: locale))
           .font(.caption).foregroundStyle(.secondary)
       } else {
-        Text(L10n.text("КБЖУ не заполнены", locale: locale)).font(.headline)
+        Text(
+          L10n.text(
+            day.nutritionEntryCount == 0
+              ? "Добавьте еду, чтобы увидеть баланс за день." : "КБЖУ не заполнены",
+            locale: locale)
+        ).font(.subheadline).foregroundStyle(.secondary)
       }
       if day.incompleteCount > 0 {
         Label(

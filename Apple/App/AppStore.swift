@@ -120,7 +120,7 @@ import WidgetKit
       scheduler: sleepAlarmScheduler ?? SystemSleepAlarm(), defaults: defaults, now: now)
     self.repository = WorkoutWorkspaceRepository(personal: repository)
     self.nutrition = (repository as? any NutritionRepository).map {
-      NutritionDiaryModel(repository: $0)
+      NutritionDiaryModel(repository: $0, now: now)
     }
     self.health = health
     self.defaults = defaults

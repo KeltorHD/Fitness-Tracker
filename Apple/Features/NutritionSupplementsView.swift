@@ -4,10 +4,12 @@ import SwiftUI
 struct NutritionSupplementsSection: View {
   @Environment(\.locale) private var locale
   let entries: [SupplementEntry]
+  let recent: [SupplementEntry]
   let add: (SupplementKind) -> Void
   let edit: (SupplementEntry) -> Void
   let repeatEntry: (SupplementEntry) -> Void
   let delete: (SupplementEntry) -> Void
+  let createPlan: (SupplementEntry) -> Void
 
   var body: some View {
     Section {
@@ -16,54 +18,72 @@ struct NutritionSupplementsSection: View {
           .foregroundStyle(.secondary).cardListRow()
       }
       ForEach(entries) { entry in
-        Button {
-          edit(entry)
-        } label: {
-          VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-              Text(entry.name.isEmpty ? L10n.text(entry.kind.title, locale: locale) : entry.name)
-                .font(.headline)
-              Spacer(minLength: 8)
-              Text(entry.date, format: .dateTime.hour().minute()).font(.caption)
-                .foregroundStyle(.secondary)
-            }
-            Text(
-              entry.amount.formatted(.number.locale(locale).precision(.significantDigits(1...12)))
-                + " " + L10n.text(entry.unit.symbol, locale: locale))
-            if !entry.name.isEmpty {
-              Text(L10n.text(entry.kind.title, locale: locale)).font(.caption)
-                .foregroundStyle(.secondary)
-            }
-            if let nutrients = entry.nutrients {
+        HStack(alignment: .top, spacing: 4) {
+          Button {
+            edit(entry)
+          } label: {
+            VStack(alignment: .leading, spacing: 6) {
+              HStack(alignment: .firstTextBaseline) {
+                Label(
+                  entry.name.isEmpty ? L10n.text(entry.kind.title, locale: locale) : entry.name,
+                  systemImage: "checkmark.circle.fill"
+                ).font(.headline)
+                Spacer(minLength: 8)
+                Text(entry.date, format: .dateTime.hour().minute()).font(.caption)
+                  .foregroundStyle(.secondary)
+              }
               Text(
-                L10n.format(
-                  "%@ ккал",
-                  nutrients.calories.formatted(
-                    .number.locale(locale).precision(.fractionLength(0...1))),
-                  locale: locale))
-              NutrientValues(value: nutrients)
-            } else {
-              Text(
-                L10n.text(
-                  entry.includesNutrition ? "КБЖУ не заполнены" : "Не учитывается в КБЖУ",
-                  locale: locale)
-              ).font(.caption).foregroundStyle(.secondary)
-            }
-            if !entry.note.isEmpty { Text(entry.note).font(.subheadline) }
-          }.foregroundStyle(.primary).accessibilityElement(children: .combine)
-        }
-        .buttonStyle(.plain).accessibilityIdentifier("supplementEntry_\(entry.id)")
-        .fitCard().cardListRow()
-        .contextMenu {
-          Button(L10n.text("Изменить", locale: locale)) { edit(entry) }
-          Button(L10n.text("Повторить приём", locale: locale)) { repeatEntry(entry) }
-          Button(L10n.text("Удалить", locale: locale), role: .destructive) { delete(entry) }
-        }
-        .swipeActions(allowsFullSwipe: false) {
-          Button(L10n.text("Удалить", locale: locale), role: .destructive) { delete(entry) }
-        }
+                entry.amount.formatted(.number.locale(locale).precision(.significantDigits(1...12)))
+                  + " " + L10n.text(entry.unit.symbol, locale: locale))
+              if !entry.name.isEmpty {
+                Text(L10n.text(entry.kind.title, locale: locale)).font(.caption)
+                  .foregroundStyle(.secondary)
+              }
+              if let nutrients = entry.nutrients {
+                Text(
+                  L10n.format(
+                    "%@ ккал",
+                    nutrients.calories.formatted(
+                      .number.locale(locale).precision(.fractionLength(0...1))),
+                    locale: locale))
+                NutrientValues(value: nutrients)
+              } else {
+                Text(
+                  L10n.text(
+                    entry.includesNutrition ? "КБЖУ не заполнены" : "Не учитывается в КБЖУ",
+                    locale: locale)
+                ).font(.caption).foregroundStyle(.secondary)
+              }
+              if !entry.note.isEmpty { Text(entry.note).font(.subheadline) }
+            }.foregroundStyle(.primary).accessibilityElement(children: .combine)
+          }
+          .buttonStyle(.plain).accessibilityIdentifier("supplementEntry_\(entry.id)")
+          Menu {
+            entryActions(entry)
+          } label: {
+            Image(systemName: "ellipsis.circle").frame(minWidth: 44, minHeight: 44)
+          }.accessibilityLabel(L10n.text("Действия с приёмом добавки", locale: locale))
+        }.fitCard().cardListRow()
+          .contextMenu { entryActions(entry) }
+          .swipeActions(allowsFullSwipe: false) {
+            Button(L10n.text("Удалить", locale: locale), role: .destructive) { delete(entry) }
+          }
       }
       Menu {
+        if !recent.isEmpty {
+          Section(L10n.text("Повторить недавний приём", locale: locale)) {
+            ForEach(recent) { entry in
+              Button {
+                repeatEntry(entry)
+              } label: {
+                Text(
+                  (entry.name.isEmpty ? L10n.text(entry.kind.title, locale: locale) : entry.name)
+                    + " · " + entry.amount.formatted() + " "
+                    + L10n.text(entry.unit.symbol, locale: locale))
+              }
+            }
+          }
+        }
         ForEach(SupplementKind.allCases, id: \.self) { kind in
           Button(L10n.text(kind.title, locale: locale)) { add(kind) }
             .accessibilityIdentifier("addSupplement_" + kind.rawValue)
@@ -72,7 +92,7 @@ struct NutritionSupplementsSection: View {
         Label(L10n.text("Записать приём добавки", locale: locale), systemImage: "plus.circle.fill")
       }.accessibilityIdentifier("addSupplement").cardListRow()
     } header: {
-      Text(L10n.text("БАДы и спортивное питание", locale: locale))
+      Text(L10n.text("Принятые добавки", locale: locale)).textCase(nil)
     } footer: {
       Text(
         L10n.text(
@@ -80,6 +100,13 @@ struct NutritionSupplementsSection: View {
           locale: locale))
     }
   }
+  @ViewBuilder private func entryActions(_ entry: SupplementEntry) -> some View {
+    Button(L10n.text("Изменить", locale: locale)) { edit(entry) }
+    Button(L10n.text("Повторить приём", locale: locale)) { repeatEntry(entry) }
+    Button(L10n.text("Создать расписание", locale: locale)) { createPlan(entry) }
+    Button(L10n.text("Удалить", locale: locale), role: .destructive) { delete(entry) }
+  }
+
 }
 
 struct SupplementEntryEditor: View {
@@ -121,8 +148,12 @@ struct SupplementEntryEditor: View {
           if !isPlan {
             DatePicker(L10n.text("Дата и время", locale: locale), selection: $model.date)
           }
-          TextField(L10n.text("Принятое количество", locale: locale), text: $model.amount)
-            .keyboardType(.decimalPad).accessibilityIdentifier("supplementAmount")
+          HStack {
+            Text(L10n.text(isPlan ? "Количество за приём" : "Принятое количество", locale: locale))
+            TextField(L10n.text("Количество", locale: locale), text: $model.amount)
+              .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+              .accessibilityIdentifier("supplementAmount")
+          }
           Picker(
             L10n.text("Единицы количества", locale: locale),
             selection: Binding(
@@ -145,6 +176,17 @@ struct SupplementEntryEditor: View {
             nutrientField("Белки, г", text: $model.protein, id: "supplementProtein")
             nutrientField("Жиры, г", text: $model.fat, id: "supplementFat")
             nutrientField("Углеводы, г", text: $model.carbohydrates, id: "supplementCarbohydrates")
+            if let nutrients = try? model.validatedEntry().nutrients {
+              VStack(alignment: .leading, spacing: 8) {
+                Text(L10n.text("В выбранной порции", locale: locale)).font(.headline)
+                Text(
+                  L10n.format(
+                    "%@ ккал",
+                    nutrients.calories.formatted(.number.precision(.fractionLength(0...1))),
+                    locale: locale))
+                NutrientValues(value: nutrients)
+              }.padding(.vertical, 4)
+            }
           }
         } footer: {
           Text(
@@ -160,6 +202,7 @@ struct SupplementEntryEditor: View {
           Text(L10n.text(error, locale: locale)).foregroundStyle(.red)
         }
       }
+      .disabled(saving)
       .scrollDismissesKeyboard(.interactively)
       .navigationTitle(L10n.text(isPlan ? "Расписание добавки" : "Приём добавки", locale: locale))
       .navigationBarTitleDisplayMode(.inline)
@@ -172,7 +215,7 @@ struct SupplementEntryEditor: View {
             .accessibilityIdentifier("saveSupplementEntry").disabled(saving)
         }
       }
-    }.tint(colorTheme.accent)
+    }.tint(colorTheme.accent).interactiveDismissDisabled(saving)
       .onDisappear { saveTask?.cancel() }
   }
 
@@ -234,11 +277,18 @@ struct SupplementEntryEditor: View {
       }
       if schedule.times.count < 8 {
         Button(L10n.text("Добавить время", locale: locale), systemImage: "plus") {
-          let next = (0..<1440).first { !schedule.times.contains($0) } ?? 0
-          schedule.times.append(next)
+          let start = ((schedule.times.max() ?? 480) + 60) % 1440
+          if let next = (0..<1440).map({ (start + $0) % 1440 })
+            .first(where: { !schedule.times.contains($0) })
+          {
+            schedule.times.append(next)
+          }
         }
       }
-      Text(schedule.timeZoneID).font(.caption).foregroundStyle(.secondary)
+      Text(
+        TimeZone(identifier: schedule.timeZoneID)?.localizedName(for: .generic, locale: locale)
+          ?? schedule.timeZoneID
+      ).font(.caption).foregroundStyle(.secondary)
       Toggle(L10n.text("Напоминать о приёме", locale: locale), isOn: $schedule.remindersEnabled)
     } header: {
       Text(L10n.text("Периодичность и напоминания", locale: locale))
@@ -270,8 +320,11 @@ struct SupplementEntryEditor: View {
   }
 
   private func nutrientField(_ title: String, text: Binding<String>, id: String) -> some View {
-    TextField(L10n.text(title, locale: locale), text: text).keyboardType(.decimalPad)
-      .accessibilityIdentifier(id)
+    HStack {
+      Text(L10n.text(title, locale: locale))
+      TextField(L10n.text(title, locale: locale), text: text).keyboardType(.decimalPad)
+        .multilineTextAlignment(.trailing).accessibilityIdentifier(id)
+    }
   }
   private func save() {
     guard workspaceID == diary.workspaceID else {
@@ -279,19 +332,15 @@ struct SupplementEntryEditor: View {
       return
     }
     do {
-      let entry = try model.validatedEntry()
       if isPlan {
-        schedule.prototype = entry
-        schedule.times.sort()
-        let value = schedule
-        try value.validate()
+        let value = try model.validatedPlan(schedule)
         saving = true
         saveTask?.cancel()
         saveTask = Task {
           defer { saving = false }
           if await diary.savePlan(value) { dismiss() } else { model.error = diary.error }
         }
-      } else if diary.saveSupplement(entry) {
+      } else if diary.saveSupplement(try model.validatedEntry()) {
         dismiss()
       } else {
         model.error = diary.error

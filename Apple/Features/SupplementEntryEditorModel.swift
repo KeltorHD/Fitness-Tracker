@@ -81,6 +81,21 @@ import Observation
     return result
   }
 
+  func validatedPlan(_ schedule: SupplementPlan) throws -> SupplementPlan {
+    var result = schedule
+    result.prototype = try validatedEntry()
+    guard let zone = TimeZone(identifier: result.timeZoneID) else {
+      throw NutritionError.invalidSupplementPlan
+    }
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    result.startDate = calendar.startOfDay(for: result.startDate)
+    result.endDate = result.endDate.map { calendar.startOfDay(for: $0) }
+    result.times.sort()
+    try result.validate()
+    return result
+  }
+
   private var nutritionIsEmpty: Bool {
     [calories, protein, fat, carbohydrates].allSatisfy {
       $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

@@ -21,6 +21,8 @@ import Observation
   private(set) var day = NutritionDay(entries: [], date: .now)
   private(set) var meals: [MealKind: [FoodEntry]] = [:]
   private(set) var waterToday: [WaterEntry] = []
+  private(set) var waterTotal: Double = 0
+  private(set) var recentSupplements: [SupplementEntry] = []
   private(set) var week: [NutritionDaySummary] = []
   @ObservationIgnored private var selectedDate = Date()
   @ObservationIgnored private var calendar = Calendar.current
@@ -146,12 +148,17 @@ import Observation
     }
   }
   @discardableResult func addWater(_ amount: Double, on date: Date, calendar: Calendar) -> Bool {
+    saveWater(
+      WaterEntry(
+        date: NutritionCalendar.date(on: date, timeOf: now(), calendar: calendar),
+        milliliters: amount))
+  }
+  @discardableResult func saveWater(_ entry: WaterEntry) -> Bool {
     guard canWrite else { return false }
     notice = nil
-    let entry = WaterEntry(
-      date: NutritionCalendar.date(on: date, timeOf: .now, calendar: calendar), milliliters: amount)
     do {
       try repository.saveWaterEntry(entry)
+      water.removeAll { $0.id == entry.id }
       water.insert(entry, at: 0)
       rebuild()
       error = nil
@@ -161,6 +168,19 @@ import Observation
       self.error = "Не удалось записать воду. Проверьте объём и повторите."
       return false
     }
+  }
+  func repeatedSupplement(_ entry: SupplementEntry) -> SupplementEntry {
+    entry.repeated(
+      on: NutritionCalendar.date(on: selectedDate, timeOf: now(), calendar: calendar))
+  }
+  func scheduledIntakeDraft(_ entry: SupplementEntry) -> SupplementEntry {
+    if let recorded = supplements.first(where: { $0.id == entry.id }) { return recorded }
+    let current = now()
+    var draft = entry
+    draft.date =
+      calendar.isDate(selectedDate, inSameDayAs: current)
+      ? current : entry.scheduledFor ?? selectedDate
+    return draft
   }
   @discardableResult func deleteWater(_ entry: WaterEntry) -> Bool {
     guard canWrite else { return false }
@@ -347,10 +367,17 @@ import Observation
   }
   private func rebuild() {
     if let day = calendar.dateInterval(of: .day, for: selectedDate) {
-      plannedSupplements = plans.flatMap { plan in
-        plan.occurrences(from: day.start, through: day.end.addingTimeInterval(-0.001), limit: 8)
-          .map { plan.intake(scheduledFor: $0, takenAt: now()) }
-      }.sorted { ($0.scheduledFor ?? $0.date) < ($1.scheduledFor ?? $1.date) }
+      let completed = Set(supplements.map(\.id))
+      var pending: [SupplementEntry] = []
+      for plan in plans {
+        for date in plan.occurrences(from: day.start, through: day.end.addingTimeInterval(-0.001)) {
+          let entry = plan.intake(scheduledFor: date, takenAt: date)
+          if !completed.contains(entry.id) { pending.append(entry) }
+        }
+      }
+      plannedSupplements = pending.sorted {
+        $0.date == $1.date ? $0.id.uuidString < $1.id.uuidString : $0.date < $1.date
+      }
     } else {
       plannedSupplements = []
     }
@@ -365,11 +392,24 @@ import Observation
         ? $0.id.uuidString < $1.id.uuidString
         : $0.title.localizedStandardCompare($1.title) == .orderedAscending
     }
+    recentSupplements = []
+    for entry in supplements.sorted(by: {
+      $0.date == $1.date ? $0.id.uuidString < $1.id.uuidString : $0.date > $1.date
+    }) {
+      guard
+        !recentSupplements.contains(where: {
+          $0.kind == entry.kind && $0.name == entry.name && $0.unit == entry.unit
+        })
+      else { continue }
+      recentSupplements.append(entry)
+      if recentSupplements.count == 8 { break }
+    }
     day = NutritionDay(
       entries: entries, date: selectedDate, calendar: calendar, supplements: supplements)
     meals = Dictionary(grouping: day.entries, by: \.meal)
     waterToday = water.filter { calendar.isDate($0.date, inSameDayAs: selectedDate) }
       .sorted { $0.date == $1.date ? $0.id.uuidString < $1.id.uuidString : $0.date > $1.date }
+    waterTotal = waterToday.reduce(0) { $0 + $1.milliliters }
     week = NutritionDaySummary.week(
       ending: selectedDate, entries: entries, water: water, calendar: calendar,
       supplements: supplements)

@@ -1,6 +1,62 @@
 import XCTest
 
 final class FitLifeUITests: XCTestCase {
+  @MainActor func testWaterHistoryEditsOneDrinkAndPreservesOtherDrinks() {
+    let app = launch()
+    let nutrition = app.segmentedControls["diarySection"].buttons["Питание"]
+    XCTAssertTrue(nutrition.waitForExistence(timeout: 10))
+    nutrition.tap()
+    let add = app.buttons["addWater_250"]
+    reveal(add, in: app)
+    add.tap()
+    app.buttons["addWater_150"].tap()
+    let history = app.buttons["waterHistory"]
+    reveal(history, in: app)
+    history.tap()
+    let drink = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "waterEntry_", "150")
+    ).firstMatch
+    XCTAssertTrue(drink.waitForExistence(timeout: 5))
+    drink.tap()
+    let amount = app.textFields["waterAmount"]
+    XCTAssertTrue(amount.waitForExistence(timeout: 5))
+    amount.tap()
+    amount.typeText(
+      String(
+        repeating: XCUIKeyboardKey.delete.rawValue, count: (amount.value as? String ?? "").count)
+        + "200")
+    app.buttons["saveWaterEntry"].tap()
+    XCTAssertTrue(app.staticTexts["waterTotal"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts["waterTotal"].label.contains("450"))
+    XCTAssertEqual(
+      app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "waterEntry_")).count, 2)
+    app.buttons["undoWater"].tap()
+    XCTAssertTrue(app.staticTexts["waterTotal"].label.contains("250"))
+  }
+
+  @MainActor func testRepeatedSupplementIntakesRemainSeparate() {
+    let app = launch()
+    let nutrition = app.segmentedControls["diarySection"].buttons["Питание"]
+    XCTAssertTrue(nutrition.waitForExistence(timeout: 10))
+    nutrition.tap()
+    for quantity in ["3", "5"] {
+      let add = app.buttons["addSupplement"]
+      reveal(add, in: app)
+      add.tap()
+      app.buttons["addSupplement_creatine"].tap()
+      let amount = app.textFields["supplementAmount"]
+      XCTAssertTrue(amount.waitForExistence(timeout: 5))
+      amount.tap()
+      amount.typeText(quantity)
+      app.buttons["saveSupplementEntry"].tap()
+    }
+    let entries = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH %@", "supplementEntry_"))
+    XCTAssertEqual(entries.count, 2)
+    XCTAssertTrue(entries.allElementsBoundByIndex.contains { $0.label.contains("3 г") })
+    XCTAssertTrue(entries.allElementsBoundByIndex.contains { $0.label.contains("5 г") })
+  }
+
   @MainActor func testNutritionLogsSupplementsAndCountsOnlyProvidedNutrition() {
     let app = launch()
     let nutrition = app.segmentedControls["diarySection"].buttons["Питание"]

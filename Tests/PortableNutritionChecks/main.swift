@@ -193,6 +193,108 @@ private final class FoodURLProtocol: URLProtocol {
 }
 
 @main struct NutritionChecks {
+  @MainActor static func waterHistoryAndDailyIntakes() async throws {
+    let now = Date(timeIntervalSince1970: 1_712_059_200)
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+    let yesterday = calendar.date(byAdding: .day, value: -1, to: now)!
+    let repository = FailingRepository()
+    let model = NutritionDiaryModel(repository: repository, now: { now })
+    model.selectDay(yesterday, calendar: calendar)
+    var changes = 0
+    model.onChange = { changes += 1 }
+
+    // Independent drinks keep their IDs when edited, including when moved to another day.
+    precondition(model.addWater(250, on: yesterday, calendar: calendar))
+    precondition(model.addWater(150, on: yesterday, calendar: calendar))
+    precondition(model.waterToday.count == 2 && model.waterTotal == 400 && changes == 2)
+    var drink = model.waterToday[0]
+    let originalAmount = drink.milliliters
+    precondition(calendar.isDate(drink.date, inSameDayAs: yesterday))
+    precondition(
+      calendar.component(.hour, from: drink.date) == calendar.component(.hour, from: now))
+    drink.milliliters = 350
+    precondition(model.saveWater(drink))
+    precondition(model.water.count == 2 && model.waterTotal == 400 - originalAmount + 350)
+    precondition(model.waterTotal == model.waterToday.reduce(0) { $0 + $1.milliliters })
+    let previous = model.water
+    let previousTotal = model.waterTotal
+    repository.fail = true
+    drink.milliliters = 500
+    precondition(
+      !model.saveWater(drink) && model.water == previous && model.waterTotal == previousTotal)
+    precondition(!model.deleteWater(drink) && model.water == previous)
+    repository.fail = false
+    drink.date = now
+    precondition(model.saveWater(drink) && model.waterToday.count == 1)
+    model.selectDay(now, calendar: calendar)
+    precondition(model.waterToday == [drink] && model.waterTotal == 500)
+    model.reload()
+    precondition(model.waterToday == [drink])
+    expectSupplement(try repository.supplementEntries().isEmpty)
+
+    // A past slot stays on its selected day; multiple slots and repeats are independent.
+    let plan = SupplementPlan(
+      prototype: SupplementEntry(
+        date: yesterday, kind: .protein, name: "Protein", amount: 30,
+        nutritionPerBasis: Nutrients(calories: 400, protein: 80)),
+      times: [540, 1200, 1260], startDate: yesterday, timeZoneID: "UTC")
+    expectSupplement(await model.savePlan(plan))
+    model.selectDay(yesterday, calendar: calendar)
+    precondition(model.plannedSupplements.count == 3)
+    let slot = model.plannedSupplements[0]
+    let draft = model.scheduledIntakeDraft(slot)
+    precondition(draft.date == draft.scheduledFor)
+    precondition(model.saveSupplement(draft))
+    precondition(model.day.supplements == [draft] && model.plannedSupplements.count == 2)
+    precondition(model.day.total.calories == 120)
+    var updated = draft
+    updated.amount = 40
+    precondition(model.saveSupplement(updated))
+    precondition(model.scheduledIntakeDraft(slot) == updated)
+    precondition(model.day.supplements.count == 1 && model.day.total.calories == 160)
+    let repeated = model.repeatedSupplement(updated)
+    precondition(
+      repeated.id != updated.id && repeated.planID == nil && repeated.scheduledFor == nil)
+    precondition(calendar.isDate(repeated.date, inSameDayAs: yesterday))
+    precondition(model.saveSupplement(repeated))
+    precondition(model.day.supplements.count == 2 && model.day.total.calories == 320)
+    precondition(model.recentSupplements.count == 1 && model.recentSupplements[0].amount == 40)
+    precondition(model.deleteSupplement(updated) && model.plannedSupplements.count == 3)
+    model.selectDay(now, calendar: calendar)
+    precondition(model.scheduledIntakeDraft(model.plannedSupplements[0]).date == now)
+
+    // Start/end pickers represent calendar dates, regardless of their hidden time components.
+    var schedule = plan
+    schedule.startDate = now
+    schedule.endDate = calendar.startOfDay(for: now)
+    schedule.times = [1260, 540, 1200]
+    let editor = SupplementEntryEditorModel(entry: plan.prototype)
+    let validated = try editor.validatedPlan(schedule)
+    precondition(validated.startDate == validated.endDate && validated.times == [540, 1200, 1260])
+    precondition(validated.id == plan.id && validated.prototype == plan.prototype)
+    schedule.times = [540, 540]
+    do {
+      _ = try editor.validatedPlan(schedule)
+      preconditionFailure("Duplicate intake times accepted")
+    } catch is NutritionError {}
+
+    // A 25-hour local day can contain nine slots from a plan with eight UTC times a day.
+    var local = calendar
+    local.timeZone = TimeZone(identifier: "America/New_York")!
+    let autumn = ISO8601DateFormatter().date(from: "2024-11-03T12:00:00Z")!
+    let dense = SupplementPlan(
+      prototype: SupplementEntry(date: autumn, kind: .creatine, amount: 3),
+      times: [270, 360, 480, 600, 720, 900, 1080, 1320],
+      startDate: calendar.startOfDay(for: autumn), timeZoneID: "UTC")
+    expectSupplement(await model.savePlan(dense))
+    model.selectDay(autumn, calendar: local)
+    precondition(model.plannedSupplements.filter { $0.planID == dense.id }.count == 9)
+    precondition(Set(model.plannedSupplements.map(\.id)).count == model.plannedSupplements.count)
+    print(
+      "Nutrition daily flows: editable water history, failure rollback, multiple intakes, past dates, repeated doses, calendar date pickers and 25-hour days passed."
+    )
+  }
   @MainActor static func supplements() throws {
     let repository = FailingRepository()
     let model = NutritionDiaryModel(repository: repository)
@@ -370,6 +472,7 @@ private final class FoodURLProtocol: URLProtocol {
     )
   }
   @MainActor static func main() async throws {
+    try await waterHistoryAndDailyIntakes()
     try supplements()
     try await schedulesAndSynchronization()
     let repository = FailingRepository()

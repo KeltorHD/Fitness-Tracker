@@ -254,7 +254,25 @@ private actor GatedStateStore: TrainingSyncStateStoring {
     expect(try second.roots.supplementEntries() == [intake])
     expect(try second.roots.waterEntries() == [water])
     expect(try second.roots.nutritionGoal()?.calories == 2100)
+    // Editing one drink and logging a second dose offline survives restart and reaches another device.
+    await remote.setOffline(true)
+    var editedWater = water
+    editedWater.milliliters = 500
+    editedWater.date = now.addingTimeInterval(3600)
+    let anotherIntake = intake.repeated(on: now.addingTimeInterval(7200))
+    try first.roots.saveWaterEntry(editedWater)
+    try first.roots.saveSupplementEntry(anotherIntake)
+    await syncA.synchronizeNow()
+    expect(syncA.errorMessage != nil)
     await syncA.disconnect()
+    await remote.setOffline(false)
+    let edited = first.coordinator(remote, storage: storageA)
+    try await edited.connect("account-a")
+    await edited.synchronizeNow()
+    await syncB.synchronizeNow()
+    expect(try second.roots.waterEntries() == [editedWater])
+    expect(try Set(second.roots.supplementEntries().map(\.id)) == [intake.id, anotherIntake.id])
+    await edited.disconnect()
     await remote.setOffline(true)
     try first.roots.deleteSupplementPlan(id: plan.id)
     try first.roots.deleteWaterEntry(id: water.id)
@@ -269,11 +287,11 @@ private actor GatedStateStore: TrainingSyncStateStoring {
     await online.synchronizeNow()
     await syncB.synchronizeNow()
     expect(try second.roots.supplementPlans().isEmpty && second.roots.waterEntries().isEmpty)
-    expect(try second.roots.supplementEntries() == [intake])
+    expect(try Set(second.roots.supplementEntries().map(\.id)) == [intake.id, anotherIntake.id])
     await online.disconnect()
     await syncB.disconnect()
     print(
-      "Nutrition journal: two-device sync, profile, offline deletions after restart and preserved supplement history passed."
+      "Nutrition journal: two-device sync, water edits, multiple doses, offline updates/deletions after restart and preserved supplement history passed."
     )
   }
 

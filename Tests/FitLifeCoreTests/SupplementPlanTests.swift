@@ -48,6 +48,16 @@ private func instant(_ value: String) throws -> Date {
   #expect(plan.occurrences(from: plan.startDate, through: end).isEmpty)
 }
 
+@Test func supplementScheduleDoesNotDuplicateSlotsWhenDSTTimesResolveToTheSameInstant() throws {
+  let start = try instant("2024-03-10T05:00:00Z")
+  let plan = SupplementPlan(
+    prototype: SupplementEntry(date: start, kind: .creatine, amount: 3),
+    times: [120, 150, 180, 240], startDate: start, timeZoneID: "America/New_York")
+  let dates = plan.occurrences(from: start, through: try instant("2024-03-11T03:59:59Z"))
+  #expect(dates == [try instant("2024-03-10T07:00:00Z"), try instant("2024-03-10T08:00:00Z")])
+  #expect(Set(dates.map { plan.intake(scheduledFor: $0, takenAt: $0).id }).count == dates.count)
+}
+
 @Test func scheduledIntakeIdentityIsStableAcrossDevicesButManualRepeatIsIndependent() throws {
   let date = try instant("2024-04-01T09:00:00Z")
   let plan = SupplementPlan(

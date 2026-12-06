@@ -83,10 +83,12 @@ public struct SupplementPlan: Codable, Equatable, Identifiable, Sendable {
         }
       if matches {
         for minute in times {
+          // Several times inside a DST gap can resolve to the same instant and intake UUID.
           if let date = calendar.date(
             bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day,
             matchingPolicy: .nextTime, repeatedTimePolicy: .first, direction: .forward),
-            calendar.isDate(date, inSameDayAs: day), date >= lower, date <= upper
+            calendar.isDate(date, inSameDayAs: day), date >= lower, date <= upper,
+            result.last != date
           {
             result.append(date)
             if result.count == limit { return result }

@@ -29,28 +29,28 @@ private enum NutritionSheet: Identifiable {
   case food(FoodEntry)
   case supplement(SupplementEntry)
   case plan(SupplementPlan)
-  case water
+  case water(WaterEntry)
   case copy(MealKind?)
   var id: String {
     switch self {
     case .food(let entry): "food_\(entry.id)"
     case .supplement(let entry): "supplement_\(entry.id)"
     case .plan(let plan): "plan_\(plan.id)"
-    case .water: "water"
+    case .water(let entry): "water_\(entry.id)"
     case .copy(let meal): "copy_\(meal?.rawValue ?? "all")"
     }
   }
 }
 
 private enum NutritionDeletion {
+  case water(WaterEntry)
   case food(FoodEntry)
   case supplement(SupplementEntry)
-  case plan(SupplementPlan)
   var title: String {
     switch self {
     case .food: "Удалить запись питания?"
     case .supplement: "Удалить приём добавки?"
-    case .plan: "Удалить расписание? История приёмов сохранится."
+    case .water: "Удалить запись воды?"
     }
   }
 }
@@ -98,111 +98,42 @@ struct NutritionDiaryView: View {
           }
           .accessibilityIdentifier("nutritionWeek")
         }.buttonStyle(.bordered).controlSize(.small).cardListRow()
-        NutritionWaterCard(model: model, date: date) { sheet = .water }.cardListRow()
-        SupplementPlansSection(
-          model: model,
-          add: {
-            sheet = .plan(SupplementPlan(prototype: SupplementEntry(kind: .creatine, amount: 0)))
-          },
-          edit: { sheet = .plan($0) },
-          take: { value in
-            var entry = value
-            entry.date = .now
-            sheet = .supplement(entry)
-          },
-          delete: { pendingDelete = .plan($0) })
-        NutritionSupplementsSection(
-          entries: model.day.supplements,
-          add: { kind in
-            sheet = .supplement(
-              SupplementEntry(
-                date: NutritionCalendar.date(on: date, timeOf: .now, calendar: calendar),
-                kind: kind, amount: 0))
-          },
-          edit: { sheet = .supplement($0) },
-          repeatEntry: { entry in
-            sheet = .supplement(
-              entry.repeated(
-                on: NutritionCalendar.date(
-                  on: date, timeOf: .now, calendar: calendar)))
-          },
-          delete: { pendingDelete = .supplement($0) })
-        ForEach(MealKind.allCases, id: \.self) { meal in
-          Section {
-            let entries = model.meals[meal] ?? []
-            if entries.isEmpty {
-              Text(L10n.text("Пока нет записей", locale: locale)).font(.subheadline)
-                .foregroundStyle(.secondary).cardListRow()
+        Menu {
+          Menu(L10n.text("Добавить еду", locale: locale), systemImage: "fork.knife") {
+            ForEach(MealKind.allCases, id: \.self) { meal in
+              Button(L10n.text(meal.title, locale: locale)) { addFood(meal) }
             }
-            ForEach(entries) { entry in
-              VStack(alignment: .leading, spacing: 5) {
-                Button {
-                  sheet = .food(entry)
-                } label: {
-                  FoodEntryRow(entry: entry)
-                }
-                .buttonStyle(.plain).accessibilityIdentifier("foodEntry_\(entry.id)")
-                ForEach(entry.portions.filter { $0.product.id.hasPrefix("perek:") }) { portion in
-                  FoodProductSource(product: portion.product)
-                }
-              }.fitCard().cardListRow()
-                .contextMenu {
-                  Button(L10n.text("Изменить", locale: locale)) { sheet = .food(entry) }
-                  Button(L10n.text("Повторить на другую дату", locale: locale)) {
-                    sheet = .food(
-                      entry.repeated(
-                        on: NutritionCalendar.date(on: date, timeOf: entry.date, calendar: calendar)
-                      ))
-                  }
-                  Button(
-                    L10n.text(
-                      entry.isSavedMeal ? "Убрать из сохранённых блюд" : "Сохранить блюдо",
-                      locale: locale)
-                  ) {
-                    var updated = entry
-                    updated.isSavedMeal.toggle()
-                    model.save(updated)
-                  }
-                  Button(L10n.text("Удалить", locale: locale)) { pendingDelete = .food(entry) }
-                }
-                .swipeActions(allowsFullSwipe: false) {
-                  Button(L10n.text("Удалить", locale: locale)) { pendingDelete = .food(entry) }
-                    .tint(.red)
-                }
-            }
-            Button(L10n.text("Добавить еду", locale: locale), systemImage: "plus.circle.fill") {
-              sheet = .food(
-                FoodEntry(
-                  date: NutritionCalendar.date(on: date, timeOf: .now, calendar: calendar),
-                  meal: meal))
-            }.accessibilityIdentifier("addFood_\(meal.rawValue)").cardListRow()
-          } header: {
-            HStack {
-              Text(L10n.text(meal.title, locale: locale)).font(.headline)
-              Spacer()
-              if let entries = model.meals[meal], !entries.isEmpty,
-                entries.allSatisfy(\.needsNutrition)
-              {
-                Text("—")
-              } else {
-                Text(
-                  L10n.format(
-                    "%@ ккал",
-                    (model.meals[meal] ?? []).reduce(0) { $0 + $1.nutrients.calories }
-                      .formatted(.number.precision(.fractionLength(0))), locale: locale))
-              }
-              Menu {
-                Button(
-                  L10n.text("Скопировать приём пищи", locale: locale), systemImage: "doc.on.doc"
-                ) { sheet = .copy(meal) }
-                .disabled((model.meals[meal] ?? []).isEmpty)
-              } label: {
-                Image(systemName: "ellipsis")
-              }
-              .accessibilityLabel(L10n.text("Скопировать приём пищи", locale: locale))
-            }.textCase(nil)
           }
+          Button(L10n.text("Записать воду", locale: locale), systemImage: "drop") { addWater() }
+          Menu(L10n.text("Записать приём добавки", locale: locale), systemImage: "pills") {
+            ForEach(SupplementKind.allCases, id: \.self) { kind in
+              Button(L10n.text(kind.title, locale: locale)) { addSupplement(kind) }
+            }
+          }
+        } label: {
+          Label(L10n.text("Добавить запись", locale: locale), systemImage: "plus")
+            .frame(maxWidth: .infinity, minHeight: 44)
+        }.buttonStyle(.glassProminent).accessibilityIdentifier("nutritionQuickAdd").cardListRow()
+        NutritionWaterCard(
+          model: model, date: date, customAmount: { addWater() },
+          edit: { sheet = .water($0) }, delete: { pendingDelete = .water($0) }
+        ).cardListRow()
+        ForEach(MealKind.allCases, id: \.self) { meal in
+          mealCard(meal).cardListRow()
         }
+        SupplementPlansSection(model: model, date: date) {
+          sheet = .supplement(model.scheduledIntakeDraft($0))
+        }
+        NutritionSupplementsSection(
+          entries: model.day.supplements, recent: model.recentSupplements,
+          add: { addSupplement($0) },
+          edit: { sheet = .supplement($0) },
+          repeatEntry: { sheet = .supplement(model.repeatedSupplement($0)) },
+          delete: { pendingDelete = .supplement($0) },
+          createPlan: { entry in
+            sheet = .plan(
+              SupplementPlan(prototype: model.repeatedSupplement(entry), startDate: date))
+          })
         Button(
           L10n.text("Скопировать питание за день", locale: locale), systemImage: "doc.on.doc"
         ) { sheet = .copy(nil) }
@@ -246,7 +177,7 @@ struct NutritionDiaryView: View {
       case .food(let entry): FoodEntryEditor(diary: model, entry: entry)
       case .supplement(let entry): SupplementEntryEditor(diary: model, entry: entry)
       case .plan(let plan): SupplementEntryEditor(diary: model, entry: plan.prototype, plan: plan)
-      case .water: NavigationStack { NutritionWaterEditor(model: model, date: date) }
+      case .water(let entry): NavigationStack { NutritionWaterEditor(model: model, entry: entry) }
       case .copy(let meal):
         NavigationStack {
           NutritionCopyView(model: model, date: date, meal: meal, calendar: calendar)
@@ -262,7 +193,7 @@ struct NutritionDiaryView: View {
         switch pendingDelete {
         case .food(let entry): model.delete(entry)
         case .supplement(let entry): model.deleteSupplement(entry)
-        case .plan(let plan): model.deletePlan(plan)
+        case .water(let entry): model.deleteWater(entry)
         case nil: break
         }
         pendingDelete = nil
@@ -270,6 +201,109 @@ struct NutritionDiaryView: View {
       Button(L10n.text("Отмена", locale: locale), role: .cancel) { pendingDelete = nil }
     }
   }
+
+  private func addFood(_ meal: MealKind) {
+    sheet = .food(
+      FoodEntry(
+        date: NutritionCalendar.date(on: date, timeOf: .now, calendar: calendar), meal: meal))
+  }
+  private func addWater() {
+    sheet = .water(
+      WaterEntry(
+        date: NutritionCalendar.date(on: date, timeOf: .now, calendar: calendar), milliliters: 0))
+  }
+  private func addSupplement(_ kind: SupplementKind) {
+    sheet = .supplement(
+      SupplementEntry(
+        date: NutritionCalendar.date(on: date, timeOf: .now, calendar: calendar), kind: kind,
+        amount: 0))
+  }
+  private func mealCard(_ meal: MealKind) -> some View {
+    let entries = model.meals[meal] ?? []
+    let known = entries.filter { !$0.needsNutrition }
+    return VStack(alignment: .leading, spacing: 14) {
+      HStack(alignment: .firstTextBaseline) {
+        Label(L10n.text(meal.title, locale: locale), systemImage: mealSymbol(meal)).font(.headline)
+        Spacer(minLength: 8)
+        if !known.isEmpty {
+          Text(
+            L10n.format(
+              "%@ ккал",
+              known.reduce(0) { $0 + $1.nutrients.calories }.formatted(
+                .number.precision(.fractionLength(0))), locale: locale)
+          )
+          .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+        }
+        Menu {
+          Button(L10n.text("Скопировать приём пищи", locale: locale), systemImage: "doc.on.doc") {
+            sheet = .copy(meal)
+          }.disabled(entries.isEmpty)
+        } label: {
+          Image(systemName: "ellipsis").frame(minWidth: 44, minHeight: 44)
+        }.accessibilityLabel(L10n.text(meal.title, locale: locale))
+      }
+      if entries.isEmpty {
+        Text(L10n.text("Пока нет записей", locale: locale)).font(.subheadline).foregroundStyle(
+          .secondary)
+      }
+      ForEach(entries) { entry in
+        HStack(alignment: .top, spacing: 4) {
+          Button {
+            sheet = .food(entry)
+          } label: {
+            FoodEntryRow(entry: entry).frame(maxWidth: .infinity, alignment: .leading)
+              .contentShape(.rect)
+          }.buttonStyle(.plain).accessibilityIdentifier("foodEntry_\(entry.id)")
+          Menu {
+            Button(L10n.text("Изменить", locale: locale)) { sheet = .food(entry) }
+            Button(L10n.text("Повторить на другую дату", locale: locale)) {
+              sheet = .food(
+                entry.repeated(
+                  on: NutritionCalendar.date(on: date, timeOf: entry.date, calendar: calendar)))
+            }
+            Button(
+              L10n.text(
+                entry.isSavedMeal ? "Убрать из сохранённых блюд" : "Сохранить блюдо", locale: locale
+              )
+            ) {
+              var updated = entry
+              updated.isSavedMeal.toggle()
+              model.save(updated)
+            }
+            Button(L10n.text("Удалить", locale: locale), role: .destructive) {
+              pendingDelete = .food(entry)
+            }
+          } label: {
+            Image(systemName: "ellipsis.circle").frame(minWidth: 44, minHeight: 44)
+          }.accessibilityLabel(L10n.text("Действия с записью питания", locale: locale))
+        }
+        ForEach(entry.portions.filter { $0.product.id.hasPrefix("perek:") }) { portion in
+          FoodProductSource(product: portion.product)
+        }
+        Divider()
+      }
+      if !entries.isEmpty && known.count != entries.count {
+        Label(
+          L10n.text("Есть записи без КБЖУ — итог неполный", locale: locale),
+          systemImage: "info.circle"
+        )
+        .font(.caption).foregroundStyle(.secondary)
+      }
+      Button(L10n.text("Добавить еду", locale: locale), systemImage: "plus.circle.fill") {
+        addFood(meal)
+      }
+      .buttonStyle(.borderless).accessibilityIdentifier("addFood_\(meal.rawValue)")
+    }.fitCard()
+  }
+  private func mealSymbol(_ meal: MealKind) -> String {
+    switch meal {
+    case .breakfast: "sunrise"
+    case .lunch: "sun.max"
+    case .dinner: "moon"
+    case .snack: "carrot"
+    }
+  }
+
 }
 
 struct FoodEntryRow: View {
@@ -282,7 +316,22 @@ struct FoodEntryRow: View {
           .clipShape(.rect(cornerRadius: 12)).accessibilityHidden(true)
       }
       VStack(alignment: .leading, spacing: 5) {
-        Text(entry.title).font(.headline)
+        HStack(alignment: .firstTextBaseline) {
+          Text(entry.title).font(.headline)
+          Spacer(minLength: 8)
+          Text(entry.date, format: .dateTime.hour().minute()).font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        if !entry.portions.isEmpty {
+          Text(
+            entry.portions.prefix(3).map { portion in
+              portion.product.name + " · "
+                + portion.amount.formatted(.number.precision(.fractionLength(0...1)))
+                + " " + L10n.text(portion.product.unit.symbol, locale: locale)
+            }.joined(separator: ", ")
+          )
+          .font(.caption).foregroundStyle(.secondary)
+        }
         if entry.needsNutrition {
           Text(L10n.text("КБЖУ не заполнены", locale: locale)).foregroundStyle(.secondary)
         } else {
