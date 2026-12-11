@@ -1,5 +1,40 @@
 namespace FitLife.Backend;
 
+/// <summary>Явное базовое количество в одной штуке, упаковке или порции.</summary>
+public sealed record FoodServingData
+{
+    /// <summary>piece, pack или serving.</summary>
+    public required string Kind { get; init; }
+    /// <summary>Масса в граммах либо объём в миллилитрах согласно продукту.</summary>
+    public required double Amount { get; init; }
+}
+
+/// <summary>Независимая личная версия продукта.</summary>
+public sealed record SavedFoodProductData
+{
+    /// <summary>UUID агрегата аккаунта.</summary>
+    public required Guid Id { get; init; }
+    /// <summary>Карточка с собственным personal-идентификатором.</summary>
+    public required FoodProductData Product { get; init; }
+}
+
+/// <summary>Независимый рецепт с историческими снимками ингредиентов.</summary>
+public sealed record FoodRecipeData
+{
+    /// <summary>UUID агрегата аккаунта.</summary>
+    public required Guid Id { get; init; }
+    /// <summary>Название рецепта.</summary>
+    public required string Name { get; init; }
+    /// <summary>Ингредиенты в заданных количествах.</summary>
+    public required List<FoodPortionData> Ingredients { get; init; }
+    /// <summary>Фактический вес готового блюда в граммах.</summary>
+    public required double YieldGrams { get; init; }
+    /// <summary>Необязательное число равных порций.</summary>
+    public int? ServingCount { get; init; }
+    /// <summary>Заметка рецепта.</summary>
+    public required string Note { get; init; }
+}
+
 /// <summary>Типизированный контракт NutrientsData для синхронизации питания Core.</summary>
 public sealed record NutrientsData
 {
@@ -32,6 +67,8 @@ public sealed record FoodProductData
     public string? SourceURL { get; init; }
     /// <summary>Сохранённый штрихкод.</summary>
     public string? Barcode { get; init; }
+    /// <summary>Необязательные определения единиц; null сохраняет прежнюю карточку.</summary>
+    public List<FoodServingData>? Servings { get; init; }
 }
 
 /// <summary>Типизированный контракт FoodPortionData для синхронизации питания Core.</summary>
@@ -43,6 +80,8 @@ public sealed record FoodPortionData
     public required FoodProductData Product { get; init; }
     /// <summary>Размер порции в единицах продукта.</summary>
     public required double Amount { get; init; }
+    /// <summary>Выбранная единица; Amount остаётся каноническими граммами/миллилитрами.</summary>
+    public string? ServingKind { get; init; }
 }
 
 /// <summary>Типизированный контракт FoodEntryData для синхронизации питания Core.</summary>

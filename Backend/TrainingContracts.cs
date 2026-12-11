@@ -25,12 +25,16 @@ public static class TrainingKinds
     public const string SupplementPlan = "supplementPlan";
     /// <summary>Тип записи питания: nutritionProfile.</summary>
     public const string NutritionProfile = "nutritionProfile";
+    /// <summary>Личная карточка продукта, независимая от записей дневника.</summary>
+    public const string SavedFoodProduct = "savedFoodProduct";
+    /// <summary>Самостоятельный рецепт с ингредиентами и выходом.</summary>
+    public const string FoodRecipe = "foodRecipe";
     /// <summary>Связь пользовательского упражнения с упражнением каталога.</summary>
     public const string ExerciseLink = "exerciseLink";
     /// <summary>Возвращает true только для действующих типов журнала.</summary>
     public static bool Contains(string kind) => kind is Workout or Template or BodyWeight or HeartRate or ExerciseLink || IsNutrition(kind);
     /// <summary>Определяет агрегаты дневника питания.</summary>
-    public static bool IsNutrition(string kind) => kind is FoodEntry or WaterEntry or SupplementEntry or SupplementPlan or NutritionProfile;
+    public static bool IsNutrition(string kind) => kind is FoodEntry or WaterEntry or SupplementEntry or SupplementPlan or NutritionProfile or SavedFoodProduct or FoodRecipe;
 }
 
 /// <summary>Одна мутация с известной клиенту версией; владелец определяется только JWT.</summary>

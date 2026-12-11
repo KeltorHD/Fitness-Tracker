@@ -19,7 +19,7 @@ public sealed class NutritionPostgresTests
         var cancellationToken = deadline.Token;
         await using var fixture = await PostgresDatabase.CreateAsync(cancellationToken);
         await using var database = new BackupDbContext(new DbContextOptionsBuilder<BackupDbContext>().UseNpgsql(fixture.ConnectionString).Options);
-        var previous = database.Database.GetMigrations().Where(x => !x.EndsWith("AddNutritionAndSupplementSchedules", StringComparison.Ordinal)).Last();
+        var previous = database.Database.GetMigrations().TakeWhile(x => !x.EndsWith("AddNutritionAndSupplementSchedules", StringComparison.Ordinal)).Last();
         await database.GetService<IMigrator>().MigrateAsync(previous, cancellationToken);
         var owner = Guid.NewGuid().ToString();
         var storage = new TrainingStorage(database);

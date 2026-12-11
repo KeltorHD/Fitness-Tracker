@@ -17,7 +17,7 @@ namespace FitLife.Backend.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -402,6 +402,12 @@ namespace FitLife.Backend.Migrations
                     b.Property<double>("Protein")
                         .HasColumnType("double precision");
 
+                    b.Property<string>("ServingKind")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ServingsJson")
+                        .HasColumnType("text");
+
                     b.Property<string>("SourceURL")
                         .HasColumnType("text");
 
@@ -445,6 +451,38 @@ namespace FitLife.Backend.Migrations
                     b.HasKey("OwnerId", "Kind", "Id");
 
                     b.ToTable("NutritionProfileRow", (string)null);
+                });
+
+            modelBuilder.Entity("FitLife.Backend.NutritionRecipe", b =>
+                {
+                    b.Property<string>("OwnerId")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)");
+
+                    b.Property<string>("Kind")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("ServingCount")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("YieldGrams")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("OwnerId", "Kind", "Id");
+
+                    b.ToTable("NutritionRecipe", (string)null);
                 });
 
             modelBuilder.Entity("FitLife.Backend.NutritionWater", b =>
@@ -1000,6 +1038,15 @@ namespace FitLife.Backend.Migrations
                 });
 
             modelBuilder.Entity("FitLife.Backend.NutritionProfileRow", b =>
+                {
+                    b.HasOne("FitLife.Backend.TrainingRecordMetadata", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId", "Kind", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FitLife.Backend.NutritionRecipe", b =>
                 {
                     b.HasOne("FitLife.Backend.TrainingRecordMetadata", null)
                         .WithMany()

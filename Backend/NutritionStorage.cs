@@ -12,6 +12,29 @@ internal static class NutritionStorage
         await RemoveAsync(db, owner, kind, id, cancellationToken);
         switch (kind)
         {
+            case TrainingKinds.SavedFoodProduct:
+                {
+                    var data = TrainingJson.Read<SavedFoodProductData>(value);
+                    db.Add(Product(owner, kind, id, 0, data.Product, null, null));
+                    break;
+                }
+            case TrainingKinds.FoodRecipe:
+                {
+                    var data = TrainingJson.Read<FoodRecipeData>(value);
+                    db.Add(new NutritionRecipe
+                    {
+                        OwnerId = owner,
+                        Kind = kind,
+                        Id = id,
+                        Name = data.Name,
+                        YieldGrams = data.YieldGrams,
+                        ServingCount = data.ServingCount,
+                        Note = data.Note
+                    });
+                    for (var i = 0; i < data.Ingredients.Count; i++)
+                        db.Add(Product(owner, kind, id, i, data.Ingredients[i].Product, data.Ingredients[i].Id, data.Ingredients[i].Amount, data.Ingredients[i].ServingKind));
+                    break;
+                }
             case TrainingKinds.FoodEntry:
                 {
                     var data = TrainingJson.Read<FoodEntryData>(value);
@@ -28,7 +51,7 @@ internal static class NutritionStorage
                         IsSavedMeal = data.IsSavedMeal,
                     });
                     for (var i = 0; i < data.Portions.Count; i++)
-                        db.Add(Product(owner, kind, id, i, data.Portions[i].Product, data.Portions[i].Id, data.Portions[i].Amount));
+                        db.Add(Product(owner, kind, id, i, data.Portions[i].Product, data.Portions[i].Id, data.Portions[i].Amount, data.Portions[i].ServingKind));
                     break;
                 }
             case TrainingKinds.WaterEntry:
@@ -95,6 +118,7 @@ internal static class NutritionStorage
     /// <summary>Удаляет только граф указанного агрегата, оставляя tombstone и исторические ссылки.</summary>
     internal static async Task RemoveAsync(BackupDbContext db, string owner, string kind, Guid id, CancellationToken cancellationToken)
     {
+        await db.Set<NutritionRecipe>().Where(x => x.OwnerId == owner && x.Kind == kind && x.Id == id).ExecuteDeleteAsync(cancellationToken);
         await db.Set<NutritionFood>().Where(x => x.OwnerId == owner && x.Kind == kind && x.Id == id).ExecuteDeleteAsync(cancellationToken);
         await db.Set<NutritionWater>().Where(x => x.OwnerId == owner && x.Kind == kind && x.Id == id).ExecuteDeleteAsync(cancellationToken);
         await db.Set<NutritionDose>().Where(x => x.OwnerId == owner && x.Kind == kind && x.Id == id).ExecuteDeleteAsync(cancellationToken);
@@ -108,6 +132,25 @@ internal static class NutritionStorage
     {
         switch (kind)
         {
+            case TrainingKinds.SavedFoodProduct:
+                {
+                    var product = await db.Set<NutritionProduct>().AsNoTracking().SingleAsync(x => x.OwnerId == owner && x.Kind == kind && x.AggregateId == id, cancellationToken);
+                    return TrainingJson.Element(new SavedFoodProductData { Id = id, Product = ProductValue(product) });
+                }
+            case TrainingKinds.FoodRecipe:
+                {
+                    var row = await db.Set<NutritionRecipe>().AsNoTracking().SingleAsync(x => x.OwnerId == owner && x.Kind == kind && x.Id == id, cancellationToken);
+                    var products = await db.Set<NutritionProduct>().AsNoTracking().Where(x => x.OwnerId == owner && x.Kind == kind && x.AggregateId == id).OrderBy(x => x.Position).ToListAsync(cancellationToken);
+                    return TrainingJson.Element(new FoodRecipeData
+                    {
+                        Id = id,
+                        Name = row.Name,
+                        YieldGrams = row.YieldGrams,
+                        ServingCount = row.ServingCount,
+                        Note = row.Note,
+                        Ingredients = products.Select(PortionValue).ToList()
+                    });
+                }
             case TrainingKinds.FoodEntry:
                 {
                     var row = await db.Set<NutritionFood>().AsNoTracking().SingleAsync(x => x.OwnerId == owner && x.Kind == kind && x.Id == id, cancellationToken);
@@ -118,7 +161,7 @@ internal static class NutritionStorage
                         Date = row.Date,
                         Meal = row.Meal,
                         Title = row.Title,
-                        Portions = products.Select(x => new FoodPortionData { Id = x.PortionId!.Value, Amount = x.Amount!.Value, Product = ProductValue(x) }).ToList(),
+                        Portions = products.Select(PortionValue).ToList(),
                         Note = row.Note,
                         Photo = row.Photo,
                         IsSavedMeal = row.IsSavedMeal,
@@ -213,8 +256,10 @@ internal static class NutritionStorage
     };
 
     /// <summary>Сохраняет скалярные поля Product без сериализации агрегата в БД.</summary>
-    private static NutritionProduct Product(string owner, string kind, Guid id, int position, FoodProductData data, Guid? portionId, double? amount) => new()
+    private static NutritionProduct Product(string owner, string kind, Guid id, int position, FoodProductData data, Guid? portionId, double? amount, string? servingKind = null) => new()
     {
+        ServingsJson = data.Servings is null ? null : JsonSerializer.Serialize(data.Servings, TrainingJson.Options),
+        ServingKind = servingKind,
         OwnerId = owner,
         Kind = kind,
         AggregateId = id,
@@ -237,6 +282,7 @@ internal static class NutritionStorage
     /// <summary>Восстанавливает исходные поля Product, включая необязательные значения.</summary>
     private static FoodProductData ProductValue(NutritionProduct row) => new()
     {
+        Servings = row.ServingsJson is null ? null : JsonSerializer.Deserialize<List<FoodServingData>>(row.ServingsJson, TrainingJson.Options),
         Id = row.ProductId,
         Name = row.Name,
         Brand = row.Brand,
@@ -245,5 +291,14 @@ internal static class NutritionStorage
         ImageURL = row.ImageURL,
         SourceURL = row.SourceURL,
         Barcode = row.Barcode,
+    };
+
+    /// <summary>Читает каноническое количество и выбранную единицу без пересчёта по текущему справочнику.</summary>
+    private static FoodPortionData PortionValue(NutritionProduct row) => new()
+    {
+        Id = row.PortionId!.Value,
+        Amount = row.Amount!.Value,
+        Product = ProductValue(row),
+        ServingKind = row.ServingKind
     };
 }

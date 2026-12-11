@@ -13,6 +13,31 @@ internal static class NutritionValidation
     {
         switch (kind)
         {
+            case TrainingKinds.SavedFoodProduct:
+                var saved = TrainingJson.Read<SavedFoodProductData>(value);
+                Check(saved.Id == id && saved.Product is not null);
+                Product(saved.Product!);
+                Check(saved.Product!.Id == "personal:" + id.ToString("D"));
+                return TrainingJson.Element(saved);
+            case TrainingKinds.FoodRecipe:
+                var recipe = TrainingJson.Read<FoodRecipeData>(value);
+                Check(recipe.Id == id && Text(recipe.Name, 300, true) && Text(recipe.Note, 2000));
+                Check(Positive(recipe.YieldGrams, 100_000) && (recipe.ServingCount is null || recipe.ServingCount is >= 1 and <= 1000));
+                Check(recipe.ServingCount is null || recipe.YieldGrams / recipe.ServingCount.Value <= 10_000);
+                Check(recipe.Ingredients is { Count: >= 1 and <= 100 } && recipe.Ingredients.All(x => x is not null));
+                Check(recipe.Ingredients!.Select(x => x.Id).Distinct().Count() == recipe.Ingredients.Count);
+                double calories = 0, protein = 0, fat = 0, carbs = 0;
+                foreach (var ingredient in recipe.Ingredients)
+                {
+                    Portion(ingredient);
+                    var factor = ingredient.Amount / recipe.YieldGrams;
+                    calories += ingredient.Product.Per100Units.Calories * factor;
+                    protein += ingredient.Product.Per100Units.Protein * factor;
+                    fat += ingredient.Product.Per100Units.Fat * factor;
+                    carbs += ingredient.Product.Per100Units.Carbohydrates * factor;
+                }
+                Nutrients(new NutrientsData { Calories = calories, Protein = protein, Fat = fat, Carbohydrates = carbs }, "grams");
+                return TrainingJson.Element(recipe);
             case TrainingKinds.FoodEntry:
                 var food = TrainingJson.Read<FoodEntryData>(value);
                 Check(food.Id == id && Finite(food.Date) && Text(food.Title, 300, true) && Text(food.Note, 2000));
@@ -23,8 +48,7 @@ internal static class NutritionValidation
                 if (food.Photo is { } photo) Check(photo.Length is >= 3 and <= 600_000 && photo[0] == 255 && photo[1] == 216 && photo[2] == 255);
                 foreach (var portion in food.Portions)
                 {
-                    Product(portion.Product);
-                    Check(Positive(portion.Amount, 10_000));
+                    Portion(portion);
                 }
                 return TrainingJson.Element(food);
             case TrainingKinds.WaterEntry:
@@ -101,6 +125,21 @@ internal static class NutritionValidation
         Check(Text(value!.Id, 100, true) && Text(value.Name, 300, true) && Text(value.Brand, 300));
         Check(value.Unit is "grams" or "milliliters");
         Nutrients(value.Per100Units, value.Unit);
+        if (value.Servings is { } servings)
+        {
+            Check(servings.Count <= 3 && servings.All(x => x is not null));
+            Check(servings.Select(x => x.Kind).Distinct(StringComparer.Ordinal).Count() == servings.Count);
+            foreach (var serving in servings)
+                Check(serving.Kind is "piece" or "pack" or "serving" && Positive(serving.Amount, 10_000));
+        }
+    }
+    /// <summary>Сохраняет каноническое количество, проверяя наличие выбранной именованной единицы.</summary>
+    private static void Portion(FoodPortionData portion)
+    {
+        Check(portion is not null);
+        Product(portion!.Product);
+        Check(Positive(portion.Amount, 10_000));
+        Check(portion.ServingKind is null || portion.Product.Servings?.Any(x => x.Kind == portion.ServingKind) == true);
     }
     /// <summary>Проверяет конечный неотрицательный состав на 100 единиц.</summary>
     private static void Nutrients(NutrientsData value, string unit)

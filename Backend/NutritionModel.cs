@@ -2,6 +2,25 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FitLife.Backend;
 
+/// <summary>Рецепт аккаунта; ингредиенты хранятся как независимые снимки NutritionProduct.</summary>
+public sealed class NutritionRecipe
+{
+    /// <summary>Владелец из JWT, часть составного ключа.</summary>
+    public string OwnerId { get; set; } = "";
+    /// <summary>Тип агрегата foodRecipe.</summary>
+    public string Kind { get; set; } = "";
+    /// <summary>UUID рецепта.</summary>
+    public Guid Id { get; set; }
+    /// <summary>Название рецепта.</summary>
+    public string Name { get; set; } = "";
+    /// <summary>Вес готового блюда в граммах.</summary>
+    public double YieldGrams { get; set; }
+    /// <summary>Количество равных порций либо null.</summary>
+    public int? ServingCount { get; set; }
+    /// <summary>Заметка пользователя.</summary>
+    public string Note { get; set; } = "";
+}
+
 /// <summary>Структурированная строка NutritionFood, изолированная владельцем.</summary>
 public sealed class NutritionFood
 {
@@ -132,6 +151,10 @@ public sealed class NutritionProfileRow
 /// <summary>Структурированная строка NutritionProduct, изолированная владельцем.</summary>
 public sealed class NutritionProduct
 {
+    /// <summary>Небольшой список явных определений штуки/упаковки/порции; прежние строки имеют null.</summary>
+    public string? ServingsJson { get; set; }
+    /// <summary>Выбранная единица порции; базовое количество хранится отдельно.</summary>
+    public string? ServingKind { get; set; }
     /// <summary>UUID владельца из проверенного JWT; часть составного ключа.</summary>
     public string OwnerId { get; set; } = "";
     /// <summary>Тип агрегата change feed; не вид добавки.</summary>
@@ -174,6 +197,15 @@ internal static class NutritionModel
     /// <summary>Настраивает нормализованные таблицы питания без изменения существующих журналов.</summary>
     internal static void Configure(ModelBuilder builder)
     {
+        builder.Entity<NutritionRecipe>().ToTable("NutritionRecipe");
+        builder.Entity<NutritionRecipe>().HasKey(x => new { x.OwnerId, x.Kind, x.Id });
+        builder.Entity<NutritionRecipe>()
+            .HasOne<TrainingRecordMetadata>()
+            .WithMany()
+            .HasForeignKey(x => new { x.OwnerId, x.Kind, x.Id })
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<NutritionRecipe>().Property(x => x.OwnerId).HasMaxLength(36);
+        builder.Entity<NutritionRecipe>().Property(x => x.Kind).HasMaxLength(16);
         builder.Entity<NutritionFood>().ToTable("NutritionFood");
         builder.Entity<NutritionFood>().HasKey(x => new { x.OwnerId, x.Kind, x.Id });
         builder.Entity<NutritionFood>()
