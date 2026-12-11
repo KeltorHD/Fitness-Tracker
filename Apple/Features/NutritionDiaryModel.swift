@@ -33,17 +33,20 @@ import Observation
   }
   private(set) var workspaceID = UUID()
   @ObservationIgnored let foodSearch: any FoodSearching
+  @ObservationIgnored let onlineFoodSearch: any FoodSearching
   @ObservationIgnored private let now: () -> Date
   @ObservationIgnored private let personal: any NutritionRepository
   @ObservationIgnored private var demo: MemoryNutritionRepository?
   private var repository: any NutritionRepository { demo ?? personal }
   init(
     repository: any NutritionRepository,
-    foodSearch: any FoodSearching = FoodSearchClient.configured(),
+    foodSearch: any FoodSearching = BundledFoodSearchClient(),
+    onlineFoodSearch: any FoodSearching = FoodSearchClient.configured(),
     now: @escaping () -> Date = Date.init
   ) {
     self.now = now
     self.foodSearch = foodSearch
+    self.onlineFoodSearch = onlineFoodSearch
     personal = repository
     reload()
   }
@@ -440,27 +443,38 @@ import Observation
   private(set) var results: [FoodProduct] = []
   private(set) var isLoading = false
   private(set) var searched = false
+  private(set) var searchedOnline = false
   var error: String?
   @ObservationIgnored private let client: any FoodSearching
+  @ObservationIgnored private let onlineClient: any FoodSearching
   @ObservationIgnored private var generation = UUID()
-  init(client: any FoodSearching = FoodSearchClient.configured()) { self.client = client }
+  init(
+    client: any FoodSearching = BundledFoodSearchClient(),
+    onlineClient: any FoodSearching = FoodSearchClient.configured()
+  ) {
+    self.client = client
+    self.onlineClient = onlineClient
+  }
   func clearResults() {
     generation = UUID()
     results = []
     searched = false
+    searchedOnline = false
     isLoading = false
     error = nil
   }
-  func search(preferRussian: Bool) async {
+  func search(preferRussian: Bool, online: Bool = false) async {
     let token = UUID()
     generation = token
     let query = query
     isLoading = true
+    searchedOnline = online
     error = nil
     results = []
     defer { if generation == token { isLoading = false } }
     do {
-      let products = try await client.search(query, preferRussian: preferRussian)
+      let products = try await (online ? onlineClient : client).search(
+        query, preferRussian: preferRussian)
       guard generation == token, !Task.isCancelled else { return }
       results = products
       searched = true

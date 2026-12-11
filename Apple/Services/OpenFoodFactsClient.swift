@@ -10,12 +10,15 @@ protocol FoodSearching: Sendable {
 }
 
 enum FoodSearchError: Error, LocalizedError, Equatable {
-  case unavailable, rateLimited, invalidResponse, invalidQuery, incompleteProduct
+  case unavailable, rateLimited, invalidResponse, invalidQuery, incompleteProduct,
+    catalogUnavailable
   var errorDescription: String? {
     switch self {
     case .unavailable: "Поиск недоступен. Проверьте интернет или добавьте продукт вручную."
     case .rateLimited: "Слишком много запросов. Подождите минуту и повторите поиск."
     case .invalidResponse: "База продуктов вернула некорректный ответ. Повторите позже."
+    case .catalogUnavailable:
+      "Не удалось открыть встроенный каталог. Повторите поиск или воспользуйтесь поиском в интернете."
     case .incompleteProduct:
       "Продукт найден в базе, но его название или КБЖУ не заполнены. Введите данные с упаковки вручную."
     case .invalidQuery: "Введите название от 2 символов или штрихкод из 8–14 цифр."

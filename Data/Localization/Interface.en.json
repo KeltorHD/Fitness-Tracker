@@ -1464,5 +1464,15 @@
   "Количество": "Amount",
   "Начало: %@": "Start: %@",
   "Окончание: %@": "End: %@",
-  "Действия с приёмом добавки": "Supplement intake actions"
+  "Действия с приёмом добавки": "Supplement intake actions",
+  "Не удалось открыть встроенный каталог. Повторите поиск или воспользуйтесь поиском в интернете.": "Could not open the bundled catalog. Try again or search online.",
+  "Искать в интернете": "Search online",
+  "Встроенная база, недавние, избранные и ручной ввод работают без сети. Для поиска дополнительных продуктов выберите «Искать в интернете».": "The bundled catalog, recent foods, favorites and manual entry work offline. To find more products, choose Search online.",
+  "Во встроенной базе ничего не найдено. Попробуйте другое название, поиск в интернете или ручной ввод.": "No matches in the bundled catalog. Try another name, search online or enter a product manually.",
+  "Результаты из интернета": "Online search results",
+  "Встроенная база продуктов": "Bundled food catalog",
+  "Встроенный каталог: USDA и Open Food Facts": "Bundled catalog: USDA and Open Food Facts",
+  "Поделиться встроенным каталогом": "Share bundled catalog",
+  "Лицензия встроенного каталога": "Bundled catalog license",
+  "Каталог содержит выбранные продукты. Данные Open Food Facts заполняются сообществом. Проверяйте КБЖУ и единицы на упаковке.": "The catalog contains selected products. Open Food Facts data is community contributed. Check nutrition values and units on the packaging."
 }

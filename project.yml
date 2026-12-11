@@ -95,6 +95,9 @@ targets:
       - path: Resources/ExerciseMedia
         type: folder
         buildPhase: resources
+      - path: Resources/FoodCatalog
+        type: folder
+        buildPhase: resources
       - path: Resources/Assets.xcassets
       - path: Resources/PrivacyInfo.xcprivacy
         buildPhase: resources

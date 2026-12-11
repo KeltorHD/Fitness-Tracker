@@ -472,6 +472,7 @@ private final class FoodURLProtocol: URLProtocol {
     )
   }
   @MainActor static func main() async throws {
+    try await bundledCatalog()
     try await waterHistoryAndDailyIntakes()
     try supplements()
     try await schedulesAndSynchronization()
@@ -602,6 +603,54 @@ private final class FoodURLProtocol: URLProtocol {
     try await checkCatalogRouting(session: session)
     print(
       "Nutrition: persistence failures, demo isolation, input, stale/cancelled search, HTTP fixtures and rate limit passed (no network)."
+    )
+  }
+  @MainActor private static func bundledCatalog() async throws {
+    let url = URL(fileURLWithPath: "Resources/FoodCatalog/catalog.json")
+    let local = BundledFoodSearchClient(url: url)
+    let online = CatalogStub([])
+    let model = FoodSearchModel(client: local, onlineClient: online)
+    model.query = "гречка"
+    await model.search(preferRussian: true)
+    precondition(!model.results.isEmpty && model.error == nil && !model.searchedOnline)
+    let initialCalls = await online.calls
+    precondition(initialCalls == 0)
+    let saved = model.results[0]
+    let memory = MemoryNutritionRepository()
+    let diary = NutritionDiaryModel(repository: memory, foodSearch: local, onlineFoodSearch: online)
+    let date = Date(timeIntervalSince1970: 1_700_000_000.125)
+    precondition(
+      diary.save(FoodEntry(date: date, title: "Food", portions: [FoodPortion(product: saved)])))
+    precondition(diary.toggleFavorite(saved))
+    let values = try diary.syncSnapshot().values
+    let restored = try TrainingCoding.decoder().decode(
+      [TrainingValue].self, from: TrainingCoding.encoder().encode(values))
+    precondition(restored == values)
+    model.query = "нет такого товара"
+    await model.search(preferRussian: true)
+    precondition(model.results.isEmpty && model.searched && model.error == nil)
+    let callsAfterMiss = await online.calls
+    precondition(callsAfterMiss == 0)
+    await model.search(preferRussian: true, online: true)
+    precondition(model.searchedOnline && model.searched)
+    let callsAfterOnline = await online.calls
+    precondition(callsAfterOnline == 1)
+    let barcodeProduct = try FoodCatalog(data: Data(contentsOf: url)).search("молоко")
+      .first { $0.barcode != nil }
+    guard let barcodeProduct, let barcode = barcodeProduct.barcode else {
+      preconditionFailure("No packaged products in bundled catalog")
+    }
+    let matches = try await local.search(barcode, preferRussian: true)
+    precondition(matches.map(\.id) == [barcodeProduct.id])
+    let unavailable = FoodSearchModel(
+      client: BundledFoodSearchClient(url: nil), onlineClient: online)
+    unavailable.query = "гречка"
+    await unavailable.search(preferRussian: true)
+    precondition(unavailable.error == FoodSearchError.catalogUnavailable.errorDescription)
+    let callsAfterFailure = await online.calls
+    precondition(callsAfterFailure == 1)
+    print(
+      "Bundled catalog: offline names/barcodes, explicit online search, missing resource errors and sync snapshots passed without network."
     )
   }
   @MainActor private static func checkCatalogRouting(session: URLSession) async throws {

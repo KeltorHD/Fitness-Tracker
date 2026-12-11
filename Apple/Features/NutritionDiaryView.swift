@@ -150,7 +150,7 @@ struct NutritionDiaryView: View {
                 } label: {
                   FoodEntryRow(entry: entry)
                 }.buttonStyle(.plain)
-                ForEach(entry.portions.filter { $0.product.id.hasPrefix("perek:") }) { portion in
+                ForEach(entry.portions) { portion in
                   FoodProductSource(product: portion.product)
                 }
               }
@@ -277,7 +277,7 @@ struct NutritionDiaryView: View {
             Image(systemName: "ellipsis.circle").frame(minWidth: 44, minHeight: 44)
           }.accessibilityLabel(L10n.text("Действия с записью питания", locale: locale))
         }
-        ForEach(entry.portions.filter { $0.product.id.hasPrefix("perek:") }) { portion in
+        ForEach(entry.portions) { portion in
           FoodProductSource(product: portion.product)
         }
         Divider()
@@ -351,13 +351,31 @@ struct FoodDatabaseAttribution: View {
   @Environment(\.locale) private var locale
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
+      Text(L10n.text("Встроенный каталог: USDA и Open Food Facts", locale: locale))
+      link("USDA FoodData Central · CC0", "https://fdc.nal.usda.gov/api-guide/")
       link("Open Food Facts", "https://world.openfoodfacts.org")
       Text("© Open Food Facts contributors")
       link("Данные: ODbL 1.0", "https://opendatacommons.org/licenses/odbl/1-0/")
       link("Фото продуктов: CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/")
+      if let url = Bundle.main.url(
+        forResource: "catalog", withExtension: "json", subdirectory: "FoodCatalog")
+      {
+        ShareLink(item: url) {
+          Label(
+            L10n.text("Поделиться встроенным каталогом", locale: locale),
+            systemImage: "square.and.arrow.up")
+        }
+      }
+      if let url = Bundle.main.url(
+        forResource: "LICENSE", withExtension: "txt", subdirectory: "FoodCatalog")
+      {
+        ShareLink(item: url) {
+          Label(L10n.text("Лицензия встроенного каталога", locale: locale), systemImage: "doc.text")
+        }
+      }
       Text(
         L10n.text(
-          "База заполняется сообществом. Проверяйте КБЖУ на упаковке; не все продукты имеют фото и полные данные.",
+          "Каталог содержит выбранные продукты. Данные Open Food Facts заполняются сообществом. Проверяйте КБЖУ и единицы на упаковке.",
           locale: locale)
       )
       .foregroundStyle(.secondary)
@@ -373,10 +391,14 @@ struct FoodProductSource: View {
   @Environment(\.locale) private var locale
   let product: FoodProduct
   var body: some View {
-    if product.id.hasPrefix("perek:"), let url = product.sourceURL,
-      url.scheme == "https", url.host == "perek.us"
-    {
-      Link(L10n.text("Данные: perek.us", locale: locale), destination: url).font(.caption)
+    if let url = product.sourceURL, url.scheme == "https", url.user == nil, url.password == nil {
+      if product.id.hasPrefix("perek:"), url.host == "perek.us" {
+        Link(L10n.text("Данные: perek.us", locale: locale), destination: url).font(.caption)
+      } else if product.id.hasPrefix("off:"), url.host == "world.openfoodfacts.org" {
+        Link("Open Food Facts · ODbL", destination: url).font(.caption)
+      } else if product.id.hasPrefix("usda:"), url.host == "fdc.nal.usda.gov" {
+        Link("USDA FoodData Central · CC0", destination: url).font(.caption)
+      }
     }
   }
 }

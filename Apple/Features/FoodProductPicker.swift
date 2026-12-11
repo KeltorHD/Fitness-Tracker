@@ -8,6 +8,8 @@ struct FoodProductPicker: View {
   @Environment(\.dismiss) private var dismiss
   @State private var model: FoodSearchModel
   @State private var searchID: UUID?
+  @State private var searchOnline = false
+  @State private var submittedQuery = ""
   @State private var selected: FoodProduct?
   @State private var amount = "100"
   @State private var manual = false
@@ -24,7 +26,8 @@ struct FoodProductPicker: View {
   ) {
     self.diary = diary
     self.add = add
-    _model = State(initialValue: FoodSearchModel(client: diary.foodSearch))
+    _model = State(
+      initialValue: FoodSearchModel(client: diary.foodSearch, onlineClient: diary.onlineFoodSearch))
   }
   var body: some View {
     Form {
@@ -36,6 +39,10 @@ struct FoodProductPicker: View {
           beginSearch()
         }
         .disabled(model.isLoading).accessibilityIdentifier("searchFoods")
+        Button(L10n.text("Искать в интернете", locale: locale), systemImage: "globe") {
+          beginSearch(online: true)
+        }
+        .disabled(model.isLoading).accessibilityIdentifier("searchFoodsOnline")
         Button(L10n.text("Сканировать штрихкод", locale: locale), systemImage: "barcode.viewfinder")
         {
           queryFocused = false
@@ -46,7 +53,7 @@ struct FoodProductPicker: View {
       } footer: {
         Text(
           L10n.text(
-            "Для поиска новых продуктов нужен интернет. Недавние, избранные и ручной ввод доступны без сети.",
+            "Встроенная база, недавние, избранные и ручной ввод работают без сети. Для поиска дополнительных продуктов выберите «Искать в интернете».",
             locale: locale))
       }
       if let selected {
@@ -100,7 +107,9 @@ struct FoodProductPicker: View {
           }
           Button(L10n.text("Добавить в блюдо", locale: locale)) { finish(selected) }
             .accessibilityIdentifier("confirmProduct")
-          if let url = selected.sourceURL, !selected.id.hasPrefix("perek:") {
+          if let url = selected.sourceURL,
+            !["perek:", "off:", "usda:"].contains(where: { selected.id.hasPrefix($0) })
+          {
             Link(L10n.text("Источник продукта", locale: locale), destination: url)
           }
         }
@@ -119,12 +128,18 @@ struct FoodProductPicker: View {
           Section {
             Text(
               L10n.text(
-                "Продукты с полными КБЖУ не найдены. Попробуйте другое название или ручной ввод.",
+                model.searchedOnline
+                  ? "Продукты с полными КБЖУ не найдены. Попробуйте другое название или ручной ввод."
+                  : "Во встроенной базе ничего не найдено. Попробуйте другое название, поиск в интернете или ручной ввод.",
                 locale: locale))
           }
         }
         if !model.results.isEmpty {
-          Section(L10n.text("Результаты поиска", locale: locale)) {
+          Section(
+            L10n.text(
+              model.searchedOnline ? "Результаты из интернета" : "Встроенная база продуктов",
+              locale: locale)
+          ) {
             ForEach(model.results) { product in
               productRow(product)
             }
@@ -154,12 +169,17 @@ struct FoodProductPicker: View {
     )
     .task(id: searchID) {
       if searchID != nil {
-        await model.search(preferRussian: locale.identifier.hasPrefix("ru"))
+        await model.search(preferRussian: locale.identifier.hasPrefix("ru"), online: searchOnline)
         if !Task.isCancelled, FoodBarcode.normalized(model.query) != nil, model.results.count == 1 {
           selected = model.results.first
           amount = "100"
         }
       }
+    }
+    .onChange(of: model.query) {
+      guard model.query != submittedQuery else { return }
+      selected = nil
+      searchID = nil
     }
     .sheet(
       isPresented: $scanning,
@@ -188,11 +208,13 @@ struct FoodProductPicker: View {
       dismiss()
     } catch { self.error = error.localizedDescription }
   }
-  private func beginSearch() {
+  private func beginSearch(online: Bool = false) {
     queryFocused = false
     model.clearResults()
     source = .search
-    selected = diary.localProduct(barcode: model.query)
+    searchOnline = online
+    submittedQuery = model.query
+    selected = online ? nil : diary.localProduct(barcode: model.query)
     amount = "100"
     searchID = selected == nil ? UUID() : nil
   }
@@ -204,7 +226,7 @@ struct FoodProductPicker: View {
           amount = "100"
         } label: {
           productLabel(product)
-        }.buttonStyle(.plain)
+        }.buttonStyle(.plain).accessibilityIdentifier("foodProduct_\(product.id)")
         FoodProductSource(product: product)
       }
       Spacer(minLength: 0)

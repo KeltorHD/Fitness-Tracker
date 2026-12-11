@@ -7,6 +7,14 @@ import XCTest
 @testable import FitLife
 
 @MainActor final class NutritionTests: XCTestCase {
+  func testFoodCatalogIsBundledWithTheAppAndSearchesWithoutHTTP() async throws {
+    let client = BundledFoodSearchClient()
+    let products = try await client.search("гречневая каша", preferRussian: true)
+    XCTAssertEqual(products.first?.id, "usda:170686")
+    XCTAssertNotNil(
+      Bundle.main.url(forResource: "LICENSE", withExtension: "txt", subdirectory: "FoodCatalog"))
+  }
+
   func testSupplementPersistencePreservesFoodWaterAndWorkoutRecords() throws {
     let repository = try SwiftDataWorkoutRepository(inMemory: true)
     let workout = Workout(name: "Workout")

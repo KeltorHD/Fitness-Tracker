@@ -16,6 +16,8 @@ flags=(--cache-path "$PWD/.build/cache" --config-path "$PWD/.build/config" --sec
 "$swift_bin" --version
 "$swift_bin" build "${flags[@]}"
 "$swift_bin" test "${flags[@]}"
+python3 scripts/import-food-catalog.py --verify
+python3 -m unittest discover -s Tests/Scripts -p 'test_food_catalog.py'
 python3 scripts/validate-project.py
 python3 scripts/validate-exercise-library.py
 python3 scripts/validate-localizations.py
@@ -190,7 +192,7 @@ python3 Tests/TrainingContractChecks/validation-cases.py --verify
 "$swiftc_bin" -swift-version 6 -strict-concurrency=complete -parse-as-library \
   -module-cache-path "$SWIFTPM_MODULECACHE_OVERRIDE" -I "$bin_path/Modules" \
   "$bin_path"/FitLifeCore.build/*.swift.o \
-  Apple/Services/OpenFoodFactsClient.swift Apple/Services/FoodSearchClient.swift Apple/Features/NutritionDiaryModel.swift \
+  Apple/Services/OpenFoodFactsClient.swift Apple/Services/FoodSearchClient.swift Apple/Services/BundledFoodSearchClient.swift Apple/Features/NutritionDiaryModel.swift \
   Apple/Features/SupplementEntryEditorModel.swift Apple/Services/SupplementReminderCoordinator.swift \
   Tests/PortableNutritionChecks/main.swift -o "$bin_path/portable-nutrition-checks"
 "$bin_path/portable-nutrition-checks"
