@@ -82,6 +82,12 @@ struct NutritionDiaryView: View {
         }.font(.subheadline).cardListRow()
       }
       if model.loaded {
+        NavigationLink {
+          FoodLibraryView(model: model)
+        } label: {
+          Label(L10n.text("Мои продукты и рецепты", locale: locale), systemImage: "books.vertical")
+        }
+        .accessibilityIdentifier("personalFoodLibrary").cardListRow()
         NutritionDiaryInsightsView(day: model.day, date: date, goal: model.goal).cardListRow()
         HStack {
           NavigationLink {
@@ -392,11 +398,15 @@ struct FoodProductSource: View {
   let product: FoodProduct
   var body: some View {
     if let url = product.sourceURL, url.scheme == "https", url.user == nil, url.password == nil {
-      if product.id.hasPrefix("perek:"), url.host == "perek.us" {
+      if product.id.hasPrefix("personal:") {
+        Text(L10n.text("Изменено вручную", locale: locale)).font(.caption).foregroundStyle(
+          .secondary)
+      }
+      if url.host == "perek.us" {
         Link(L10n.text("Данные: perek.us", locale: locale), destination: url).font(.caption)
-      } else if product.id.hasPrefix("off:"), url.host == "world.openfoodfacts.org" {
+      } else if url.host == "world.openfoodfacts.org" {
         Link("Open Food Facts · ODbL", destination: url).font(.caption)
-      } else if product.id.hasPrefix("usda:"), url.host == "fdc.nal.usda.gov" {
+      } else if url.host == "fdc.nal.usda.gov" {
         Link("USDA FoodData Central · CC0", destination: url).font(.caption)
       }
     }

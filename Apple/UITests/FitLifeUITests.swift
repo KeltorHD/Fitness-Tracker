@@ -2442,6 +2442,48 @@ final class FitLifeUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Гречневая каша на воде"].firstMatch.waitForExistence(timeout: 5))
   }
 
+  @MainActor func testRecipeFromMealSurvivesCancellingMealDraft() {
+    let app = launch()
+    let nutrition = app.segmentedControls["diarySection"].buttons["Питание"]
+    XCTAssertTrue(nutrition.waitForExistence(timeout: 10))
+    nutrition.tap()
+    let snack = app.buttons["addFood_snack"]
+    reveal(snack, in: app)
+    snack.tap()
+    app.buttons["addProduct"].tap()
+    let query = app.textFields["foodSearch"]
+    XCTAssertTrue(query.waitForExistence(timeout: 5))
+    query.tap()
+    query.typeText("гречневая каша")
+    app.buttons["searchFoods"].tap()
+    let product = app.buttons["foodProduct_usda:170686"]
+    XCTAssertTrue(product.waitForExistence(timeout: 10))
+    reveal(product, in: app)
+    product.tap()
+    let add = app.buttons["confirmProduct"]
+    reveal(add, in: app)
+    add.tap()
+    XCTAssertTrue(
+      app.otherElements["foodEntryTotal"].exists || app.staticTexts["foodEntryTotal"].exists)
+    let create = app.buttons["createRecipeFromMeal"]
+    reveal(create, in: app)
+    create.tap()
+    let yield = app.textFields["recipeYield"]
+    XCTAssertTrue(yield.waitForExistence(timeout: 5))
+    yield.tap()
+    yield.typeText("400")
+    let count = app.textFields["recipeServings"]
+    count.tap()
+    count.typeText("2")
+    app.buttons["saveFoodRecipe"].tap()
+    XCTAssertTrue(app.buttons["saveFoodEntry"].waitForExistence(timeout: 5))
+    app.buttons["Отмена"].tap()
+    let library = app.buttons["personalFoodLibrary"]
+    reveal(library, in: app)
+    library.tap()
+    XCTAssertTrue(app.staticTexts["Гречневая каша на воде"].firstMatch.waitForExistence(timeout: 5))
+  }
+
   @MainActor func testDiaryCanLogManualFoodWithoutNetwork() {
     let app = launch()
     let nutrition = app.segmentedControls["diarySection"].buttons["Питание"]

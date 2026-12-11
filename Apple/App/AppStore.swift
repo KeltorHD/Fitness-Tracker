@@ -410,7 +410,8 @@ import WidgetKit
     case .template: templates.first { $0.id == key.id }.map(TrainingValue.template)
     case .bodyWeight: bodyWeights.first { $0.id == key.id }.map(TrainingValue.bodyWeight)
     case .exerciseLink: exerciseLinks.first { $0.id == key.id }.map(TrainingValue.exerciseLink)
-    case .heartRate, .foodEntry, .waterEntry, .supplementEntry, .supplementPlan, .nutritionProfile:
+    case .heartRate, .foodEntry, .waterEntry, .supplementEntry, .supplementPlan, .nutritionProfile,
+      .savedFoodProduct, .foodRecipe:
       nil
     }
   }

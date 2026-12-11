@@ -270,6 +270,10 @@ import SwiftData
           try stageUpsert(id: value.id, kind: "bodyWeight", data: JSONEncoder().encode(value))
         case .foodEntry(let value):
           try stageUpsert(id: value.id, kind: "foodEntry", data: JSONEncoder().encode(value))
+        case .savedFoodProduct(let value):
+          try stageUpsert(id: value.id, kind: "savedFoodProduct", data: JSONEncoder().encode(value))
+        case .foodRecipe(let value):
+          try stageUpsert(id: value.id, kind: "foodRecipe", data: JSONEncoder().encode(value))
         case .waterEntry(let value):
           try stageUpsert(id: value.id, kind: "waterEntry", data: JSONEncoder().encode(value))
         case .supplementEntry(let value):
@@ -297,6 +301,32 @@ import SwiftData
 }
 
 extension SwiftDataWorkoutRepository: NutritionRepository {
+  func savedFoodProducts() throws -> [SavedFoodProduct] {
+    try records(kind: "savedFoodProduct").map {
+      let value = try JSONDecoder().decode(SavedFoodProduct.self, from: $0.payload)
+      guard value.id == $0.recordID else { throw NutritionError.invalidEntry }
+      try value.validate()
+      return value
+    }
+  }
+  func saveFoodProduct(_ product: SavedFoodProduct) throws {
+    try product.validate()
+    try upsert(id: product.id, kind: "savedFoodProduct", data: JSONEncoder().encode(product))
+  }
+  func deleteFoodProduct(id: UUID) throws { try remove(id: id, kind: "savedFoodProduct") }
+  func foodRecipes() throws -> [FoodRecipe] {
+    try records(kind: "foodRecipe").map {
+      let value = try JSONDecoder().decode(FoodRecipe.self, from: $0.payload)
+      guard value.id == $0.recordID else { throw NutritionError.invalidRecipe }
+      try value.validate()
+      return value
+    }
+  }
+  func saveFoodRecipe(_ recipe: FoodRecipe) throws {
+    try recipe.validate()
+    try upsert(id: recipe.id, kind: "foodRecipe", data: JSONEncoder().encode(recipe))
+  }
+  func deleteFoodRecipe(id: UUID) throws { try remove(id: id, kind: "foodRecipe") }
   func supplementEntries() throws -> [SupplementEntry] {
     try records(kind: "supplementEntry").map {
       let entry = try JSONDecoder().decode(SupplementEntry.self, from: $0.payload)
@@ -405,6 +435,7 @@ extension SwiftDataWorkoutRepository: NutritionRepository {
 
   private static let nutritionKinds = [
     "foodEntry", "waterEntry", "supplementEntry", "supplementPlan", "nutritionProfile",
+    "savedFoodProduct", "foodRecipe",
   ]
 
   /// Adopts pre-sync nutrition once into the first account, including stores already signed in.
@@ -477,6 +508,10 @@ extension SwiftDataWorkoutRepository: NutritionRepository {
         let decoder = JSONDecoder()
         let value: TrainingValue
         switch kind {
+        case "savedFoodProduct":
+          value = .savedFoodProduct(try decoder.decode(SavedFoodProduct.self, from: record.payload))
+        case "foodRecipe":
+          value = .foodRecipe(try decoder.decode(FoodRecipe.self, from: record.payload))
         case "foodEntry":
           value = .foodEntry(try decoder.decode(FoodEntry.self, from: record.payload))
         case "waterEntry":

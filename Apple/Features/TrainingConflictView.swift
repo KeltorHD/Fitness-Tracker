@@ -180,6 +180,14 @@ private struct TrainingValuePreview: View {
         Text(value.date, format: .dateTime)
         NutrientValues(value: value.nutrients)
         Text(value.note)
+      case .savedFoodProduct(let value):
+        Text(value.product.name)
+        NutritionTotalValues(value: value.product.per100Units)
+      case .foodRecipe(let value):
+        Text(value.name)
+        Text(L10n.format("Выход: %@ г", value.yieldGrams.formatted(), locale: locale))
+        NutritionTotalValues(value: value.total)
+        Text(value.note)
       case .waterEntry(let value):
         Text(value.date, format: .dateTime)
         Text(value.milliliters, format: .number)

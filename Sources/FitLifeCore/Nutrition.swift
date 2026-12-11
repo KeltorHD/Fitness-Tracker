@@ -3,6 +3,7 @@ import Foundation
 public enum NutritionError: Error, LocalizedError, Sendable {
   case invalidValues, invalidPortion, invalidEntry, invalidPhoto, invalidGoal, invalidWater
   case invalidSupplement, invalidSupplementNutrition, invalidSupplementPlan
+  case invalidServing, invalidRecipe
   public var errorDescription: String? {
     switch self {
     case .invalidValues:
@@ -13,6 +14,10 @@ public enum NutritionError: Error, LocalizedError, Sendable {
     case .invalidGoal:
       "Укажите положительную цель калорий. Необязательные цели БЖУ тоже должны быть больше нуля."
     case .invalidWater: "Укажите объём воды больше нуля и не больше 10 000 мл."
+    case .invalidServing:
+      "Укажите положительный вес или объём для штуки, упаковки или порции."
+    case .invalidRecipe:
+      "Добавьте ингредиенты и укажите фактический вес готового блюда. Проверьте название и число порций."
     case .invalidSupplementPlan: "Проверьте периодичность, время и даты расписания добавки."
     case .invalidSupplement:
       "Проверьте название добавки, дату и положительное количество в выбранных единицах."
@@ -70,10 +75,11 @@ public struct FoodProduct: Codable, Equatable, Identifiable, Sendable {
   public var imageURL: URL?
   public var sourceURL: URL?
   public var barcode: String?
+  public var servings: [FoodServing]?
   public init(
     id: String = UUID().uuidString, name: String, brand: String = "",
     per100Units: Nutrients, unit: FoodQuantityUnit = .grams, imageURL: URL? = nil,
-    sourceURL: URL? = nil, barcode: String? = nil
+    sourceURL: URL? = nil, barcode: String? = nil, servings: [FoodServing]? = nil
   ) {
     self.id = id
     self.name = name
@@ -83,6 +89,7 @@ public struct FoodProduct: Codable, Equatable, Identifiable, Sendable {
     self.imageURL = imageURL
     self.sourceURL = sourceURL
     self.barcode = barcode
+    self.servings = servings
   }
   public func validate() throws {
     guard !id.isEmpty, id.count <= 100,
@@ -90,6 +97,12 @@ public struct FoodProduct: Codable, Equatable, Identifiable, Sendable {
       brand.count <= 300
     else { throw NutritionError.invalidEntry }
     try per100Units.validate(unit: unit)
+    if let servings {
+      guard servings.count <= 3, Set(servings.map(\.kind)).count == servings.count else {
+        throw NutritionError.invalidServing
+      }
+      for serving in servings { try serving.validate() }
+    }
   }
 }
 
@@ -98,15 +111,57 @@ public struct FoodPortion: Codable, Equatable, Identifiable, Sendable {
   public var id: UUID
   public var product: FoodProduct
   public var amount: Double
-  public init(id: UUID = UUID(), product: FoodProduct, amount: Double = 100) {
+  public var servingKind: FoodServingKind?
+  public init(
+    id: UUID = UUID(), product: FoodProduct, amount: Double = 100,
+    servingKind: FoodServingKind? = nil
+  ) {
     self.id = id
     self.product = product
     self.amount = amount
+    self.servingKind = servingKind
   }
   public var nutrients: Nutrients { product.per100Units.scaled(by: amount / 100) }
   public func validate() throws {
     try product.validate()
     guard amount.isFinite, amount > 0, amount <= 10_000 else { throw NutritionError.invalidPortion }
+    if let servingKind, product.servings?.contains(where: { $0.kind == servingKind }) != true {
+      throw NutritionError.invalidServing
+    }
+  }
+  public var quantity: Double {
+    guard let servingKind, let serving = product.servings?.first(where: { $0.kind == servingKind })
+    else { return amount }
+    return amount / serving.amount
+  }
+  public func settingQuantity(_ quantity: Double, kind: FoodServingKind?) throws -> Self {
+    var copy = self
+    copy.servingKind = kind
+    if let kind {
+      guard let serving = product.servings?.first(where: { $0.kind == kind }) else {
+        throw NutritionError.invalidServing
+      }
+      copy.amount = quantity * serving.amount
+    } else {
+      copy.amount = quantity
+    }
+    try copy.validate()
+    return copy
+  }
+  public func replacingProduct(_ product: FoodProduct) -> Self {
+    var copy = self
+    copy.product = product
+    if product.unit != self.product.unit {
+      copy.amount = .nan
+      copy.servingKind = nil
+    } else if let servingKind {
+      if let serving = product.servings?.first(where: { $0.kind == servingKind }) {
+        copy.amount = quantity * serving.amount
+      } else {
+        copy.servingKind = nil
+      }
+    }
+    return copy
   }
 }
 
@@ -165,7 +220,9 @@ public struct FoodEntry: Codable, Equatable, Identifiable, Sendable {
     var copy = self
     copy.id = UUID()
     copy.date = date
-    copy.portions = portions.map { FoodPortion(product: $0.product, amount: $0.amount) }
+    copy.portions = portions.map {
+      FoodPortion(product: $0.product, amount: $0.amount, servingKind: $0.servingKind)
+    }
     copy.isSavedMeal = false
     return copy
   }
@@ -308,6 +365,12 @@ public struct NutritionDay: Equatable, Sendable {
   func deleteSupplementPlan(id: UUID) throws
   func favoriteFoodProducts() throws -> [FoodProduct]
   func setFavoriteFoodProduct(_ product: FoodProduct, isFavorite: Bool) throws
+  func savedFoodProducts() throws -> [SavedFoodProduct]
+  func saveFoodProduct(_ product: SavedFoodProduct) throws
+  func deleteFoodProduct(id: UUID) throws
+  func foodRecipes() throws -> [FoodRecipe]
+  func saveFoodRecipe(_ recipe: FoodRecipe) throws
+  func deleteFoodRecipe(id: UUID) throws
 }
 
 @MainActor public final class MemoryNutritionRepository: NutritionRepository {
@@ -317,6 +380,8 @@ public struct NutritionDay: Equatable, Sendable {
   private var supplements: [UUID: SupplementEntry] = [:]
   private var plans: [UUID: SupplementPlan] = [:]
   private var favorites: [String: FoodProduct] = [:]
+  private var products: [UUID: SavedFoodProduct] = [:]
+  private var recipes: [UUID: FoodRecipe] = [:]
   public init() {}
   public func foodEntries() throws -> [FoodEntry] { Array(entries.values) }
   public func saveFoodEntry(_ entry: FoodEntry) throws {
@@ -364,6 +429,8 @@ public struct NutritionDay: Equatable, Sendable {
     for change in changes {
       switch change.value {
       case .foodEntry(let entry): entries[entry.id] = entry
+      case .savedFoodProduct(let product): products[product.id] = product
+      case .foodRecipe(let recipe): recipes[recipe.id] = recipe
       case .waterEntry(let entry): water[entry.id] = entry
       case .supplementEntry(let entry): supplements[entry.id] = entry
       case .supplementPlan(let plan): plans[plan.id] = plan
@@ -373,6 +440,8 @@ public struct NutritionDay: Equatable, Sendable {
       case nil:
         switch change.key.kind {
         case .foodEntry: entries[change.key.id] = nil
+        case .savedFoodProduct: products[change.key.id] = nil
+        case .foodRecipe: recipes[change.key.id] = nil
         case .waterEntry: water[change.key.id] = nil
         case .supplementEntry: supplements[change.key.id] = nil
         case .supplementPlan: plans[change.key.id] = nil
@@ -385,5 +454,18 @@ public struct NutritionDay: Equatable, Sendable {
       }
     }
   }
+
+  public func savedFoodProducts() throws -> [SavedFoodProduct] { Array(products.values) }
+  public func saveFoodProduct(_ product: SavedFoodProduct) throws {
+    try product.validate()
+    products[product.id] = product
+  }
+  public func deleteFoodProduct(id: UUID) throws { products[id] = nil }
+  public func foodRecipes() throws -> [FoodRecipe] { Array(recipes.values) }
+  public func saveFoodRecipe(_ recipe: FoodRecipe) throws {
+    try recipe.validate()
+    recipes[recipe.id] = recipe
+  }
+  public func deleteFoodRecipe(id: UUID) throws { recipes[id] = nil }
 
 }

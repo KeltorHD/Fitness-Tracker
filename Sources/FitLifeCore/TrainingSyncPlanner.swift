@@ -28,13 +28,16 @@ public struct TrainingSyncState: Codable, Equatable, Sendable {
   public var nutritionFeedVersion: Int? = 1
   /// Rewind existing cursors once so previously saved exercise links are discovered.
   public var exerciseLinksFeedVersion: Int? = 1
+  /// New standalone food products and recipes require replaying their earlier revisions once.
+  public var foodLibraryFeedVersion: Int? = 1
   public var cursor: Int64 = 0
   public var baselines: [TrainingBaseline] = []
   public var conflicts: [TrainingConflict] = []
   public init() {}
   public func validate() throws {
     guard version == 1, nutritionFeedVersion == nil || nutritionFeedVersion == 1,
-      exerciseLinksFeedVersion == nil || exerciseLinksFeedVersion == 1, cursor >= 0,
+      exerciseLinksFeedVersion == nil || exerciseLinksFeedVersion == 1,
+      foodLibraryFeedVersion == nil || foodLibraryFeedVersion == 1, cursor >= 0,
       Set(baselines.map(\.key)).count == baselines.count,
       Set(conflicts.map(\.id)).count == conflicts.count,
       baselines.allSatisfy({

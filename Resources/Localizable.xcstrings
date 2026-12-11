@@ -2007,6 +2007,23 @@
         }
       }
     },
+    "Бренд": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бренд"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brand"
+          }
+        }
+      }
+    },
     "Будет удалено только это упражнение из текущей тренировки.": {
       "extractionState": "manual",
       "localizations": {
@@ -2857,6 +2874,23 @@
         }
       }
     },
+    "Вес готового блюда, г": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вес готового блюда, г"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finished dish weight, g"
+          }
+        }
+      }
+    },
     "Вес должен быть от 0 до 1500 кг.": {
       "extractionState": "manual",
       "localizations": {
@@ -2908,6 +2942,23 @@
         }
       }
     },
+    "Вес одной штуки, г": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вес одной штуки, г"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight per item, g"
+          }
+        }
+      }
+    },
     "Вес относится к этой тренировке. После завершения он появится в общей истории веса.": {
       "extractionState": "manual",
       "localizations": {
@@ -2921,6 +2972,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "This weight belongs to this workout. It will appear in weight history after the workout is completed."
+          }
+        }
+      }
+    },
+    "Вес порции, г": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вес порции, г"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight per serving, g"
           }
         }
       }
@@ -2993,6 +3061,23 @@
         }
       }
     },
+    "Вес упаковки, г": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вес упаковки, г"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pack weight, g"
+          }
+        }
+      }
+    },
     "Вес, %@": {
       "extractionState": "manual",
       "localizations": {
@@ -3057,6 +3142,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "All equipment"
+          }
+        }
+      }
+    },
+    "Взвесьте блюдо после приготовления. Вода и изменение веса учитываются через фактический выход; вес ингредиентов не подставляется автоматически.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Взвесьте блюдо после приготовления. Вода и изменение веса учитываются через фактический выход; вес ингредиентов не подставляется автоматически."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weigh the dish after cooking. Water and weight changes are reflected in the finished weight; ingredient weights are not substituted automatically."
           }
         }
       }
@@ -3771,6 +3873,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Total"
+          }
+        }
+      }
+    },
+    "Всего в рецепте": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всего в рецепте"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipe total"
           }
         }
       }
@@ -4519,6 +4638,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Signing out or deleting your account keeps the history on this device."
+          }
+        }
+      }
+    },
+    "Выход: %@ г": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выход: %@ г"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finished weight: %@ g"
           }
         }
       }
@@ -6359,6 +6495,23 @@
         }
       }
     },
+    "Добавьте ингредиенты и укажите фактический вес готового блюда. Проверьте название и число порций.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавьте ингредиенты и укажите фактический вес готового блюда. Проверьте название и число порций."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add ingredients and enter the actual finished weight. Check the name and number of servings."
+          }
+        }
+      }
+    },
     "Добавьте от 1 до 30 подходов.": {
       "extractionState": "manual",
       "localizations": {
@@ -6882,6 +7035,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Other tracker"
+          }
+        }
+      }
+    },
+    "Единица порции": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Единица порции"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portion unit"
           }
         }
       }
@@ -8110,6 +8280,23 @@
         }
       }
     },
+    "Изменено вручную": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменено вручную"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edited manually"
+          }
+        }
+      }
+    },
     "Измените поиск или сбросьте фильтры.": {
       "extractionState": "manual",
       "localizations": {
@@ -8450,6 +8637,23 @@
         }
       }
     },
+    "Ингредиенты": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ингредиенты"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingredients"
+          }
+        }
+      }
+    },
     "Индивидуальные параметры": {
       "extractionState": "manual",
       "localizations": {
@@ -8548,6 +8752,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Search online"
+          }
+        }
+      }
+    },
+    "Исправить продукт и КБЖУ": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исправить продукт и КБЖУ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit food and nutrition values"
           }
         }
       }
@@ -10065,6 +10286,40 @@
         }
       }
     },
+    "Мои продукты": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мои продукты"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My foods"
+          }
+        }
+      }
+    },
+    "Мои продукты и рецепты": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мои продукты и рецепты"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My foods and recipes"
+          }
+        }
+      }
+    },
     "Мои упражнения": {
       "extractionState": "manual",
       "localizations": {
@@ -10282,6 +10537,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ less than the previous night"
+          }
+        }
+      }
+    },
+    "На 100 г готового блюда": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На 100 г готового блюда"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per 100 g of finished dish"
           }
         }
       }
@@ -10792,6 +11064,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Food name"
+          }
+        }
+      }
+    },
+    "Название рецепта": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название рецепта"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipe name"
           }
         }
       }
@@ -12581,6 +12870,23 @@
         }
       }
     },
+    "Не удалось сохранить продукт. Повторите попытку.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить продукт. Повторите попытку."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save the food. Try again."
+          }
+        }
+      }
+    },
     "Не удалось сохранить пульс. Повторите сохранение в разделе «Трекер».": {
       "extractionState": "manual",
       "localizations": {
@@ -12611,6 +12917,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Could not save the schedule. Try again."
+          }
+        }
+      }
+    },
+    "Не удалось сохранить рецепт. Повторите попытку.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить рецепт. Повторите попытку."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save the recipe. Try again."
           }
         }
       }
@@ -12802,6 +13125,23 @@
         }
       }
     },
+    "Не удалось удалить продукт. Повторите попытку.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось удалить продукт. Повторите попытку."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not delete the food. Try again."
+          }
+        }
+      }
+    },
     "Не удалось удалить расписание. Попробуйте ещё раз.": {
       "extractionState": "manual",
       "localizations": {
@@ -12815,6 +13155,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Could not delete the schedule. Try again."
+          }
+        }
+      }
+    },
+    "Не удалось удалить рецепт. Повторите попытку.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось удалить рецепт. Повторите попытку."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not delete the recipe. Try again."
           }
         }
       }
@@ -13121,6 +13478,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Optional. Selected groups will filter exercises when adding them."
+          }
+        }
+      }
+    },
+    "Необязательно. Укажите значения с упаковки или измерьте сами. Пустое поле отключает эту единицу.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Необязательно. Укажите значения с упаковки или измерьте сами. Пустое поле отключает эту единицу."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Use the packaging information or your own measurement. Leave a field empty to disable that unit."
           }
         }
       }
@@ -13618,6 +13992,40 @@
         }
       }
     },
+    "Новый продукт": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый продукт"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New food"
+          }
+        }
+      }
+    },
+    "Новый рецепт": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый рецепт"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New recipe"
+          }
+        }
+      }
+    },
     "Новых записей веса": {
       "extractionState": "manual",
       "localizations": {
@@ -14005,6 +14413,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volume per workout, %@"
+          }
+        }
+      }
+    },
+    "Объём одной штуки, мл": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Объём одной штуки, мл"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume per item, ml"
+          }
+        }
+      }
+    },
+    "Объём порции, мл": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Объём порции, мл"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume per serving, ml"
+          }
+        }
+      }
+    },
+    "Объём упаковки, мл": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Объём упаковки, мл"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pack volume, ml"
           }
         }
       }
@@ -16627,6 +17086,40 @@
         }
       }
     },
+    "Пока нет рецептов": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока нет рецептов"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recipes yet"
+          }
+        }
+      }
+    },
+    "Пока нет своих продуктов": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока нет своих продуктов"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No personal foods yet"
+          }
+        }
+      }
+    },
     "Пока нет своих упражнений": {
       "extractionState": "manual",
       "localizations": {
@@ -17953,6 +18446,23 @@
         }
       }
     },
+    "Продукт сохранится в «Мои продукты». Прошлые записи дневника не изменятся. При смене г/мл укажите количество в записи заново.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продукт сохранится в «Мои продукты». Прошлые записи дневника не изменятся. При смене г/мл укажите количество в записи заново."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The food will be saved to My foods. Previous diary entries stay unchanged. If you switch between g and ml, enter the diary quantity again."
+          }
+        }
+      }
+    },
     "Продукты с полными КБЖУ не найдены. Попробуйте другое название или ручной ввод.": {
       "extractionState": "manual",
       "localizations": {
@@ -19241,6 +19751,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Search results"
+          }
+        }
+      }
+    },
+    "Рецепт": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рецепт"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipe"
+          }
+        }
+      }
+    },
+    "Рецепты": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рецепты"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipes"
           }
         }
       }
@@ -21183,6 +21727,23 @@
         }
       }
     },
+    "Сохранить как рецепт": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить как рецепт"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save as recipe"
+          }
+        }
+      }
+    },
     "Сохранить как шаблон": {
       "extractionState": "manual",
       "localizations": {
@@ -21213,6 +21774,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keep local version on server"
+          }
+        }
+      }
+    },
+    "Сохранить продукт": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить продукт"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save food"
+          }
+        }
+      }
+    },
+    "Сохранить рецепт": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить рецепт"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save recipe"
           }
         }
       }
@@ -22832,6 +23427,23 @@
         }
       }
     },
+    "Удалить из личной библиотеки? Записи дневника сохранятся.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить из личной библиотеки? Записи дневника сохранятся."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete from your library? Diary entries will be kept."
+          }
+        }
+      }
+    },
     "Удалить копию": {
       "extractionState": "manual",
       "localizations": {
@@ -23121,6 +23733,23 @@
         }
       }
     },
+    "Укажите количество. Вес или объём записи должен быть больше нуля и не больше 10 000.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Укажите количество. Вес или объём записи должен быть больше нуля и не больше 10 000."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a quantity. The total weight or volume must be greater than zero and at most 10,000."
+          }
+        }
+      }
+    },
     "Укажите объём воды больше нуля и не больше 10 000 мл.": {
       "extractionState": "manual",
       "localizations": {
@@ -23151,6 +23780,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter a positive calorie goal. Optional macro goals must also be greater than zero."
+          }
+        }
+      }
+    },
+    "Укажите положительный вес или объём для штуки, упаковки или порции.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Укажите положительный вес или объём для штуки, упаковки или порции."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a positive weight or volume for each item, pack or serving."
           }
         }
       }
@@ -23304,6 +23950,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Smart alarms"
+          }
+        }
+      }
+    },
+    "Упаковка": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Упаковка"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pack"
           }
         }
       }
@@ -24243,6 +24906,23 @@
         }
       }
     },
+    "Число порций (необязательно)": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Число порций (необязательно)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number of servings (optional)"
+          }
+        }
+      }
+    },
     "Чтение завершено: доступных данных нет.": {
       "extractionState": "manual",
       "localizations": {
@@ -24443,6 +25123,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Barcode (optional)"
+          }
+        }
+      }
+    },
+    "Штука": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Штука"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item"
+          }
+        }
+      }
+    },
+    "Штуки, упаковки и порции": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Штуки, упаковки и порции"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items, packs and servings"
           }
         }
       }

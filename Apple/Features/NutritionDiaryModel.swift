@@ -17,6 +17,8 @@ import Observation
   @ObservationIgnored private var reminderTask: Task<Void, Never>?
   @ObservationIgnored private var reminderGeneration = UUID()
   private(set) var favorites: [FoodProduct] = []
+  private(set) var products: [SavedFoodProduct] = []
+  private(set) var recipes: [FoodRecipe] = []
   var notice: String?
   private(set) var day = NutritionDay(entries: [], date: .now)
   private(set) var meals: [MealKind: [FoodEntry]] = [:]
@@ -54,7 +56,7 @@ import Observation
   private(set) var savedMeals: [FoodEntry] = []
   func localProduct(barcode: String) -> FoodProduct? {
     guard let code = FoodBarcode.normalized(barcode) else { return nil }
-    return (favorites + recentProducts).first {
+    return (products.map(\.product) + favorites + recentProducts).first {
       let legacy = $0.id.hasPrefix("off:") ? String($0.id.dropFirst(4)) : $0.id
       return FoodBarcode.normalized($0.barcode ?? legacy) == code
     }
@@ -67,6 +69,14 @@ import Observation
       let supplements = try repository.supplementEntries()
       let favorites = try repository.favoriteFoodProducts()
       let plans = try repository.supplementPlans()
+      let products = try repository.savedFoodProducts()
+      let recipes = try repository.foodRecipes()
+      self.products = products.sorted {
+        $0.product.name.localizedStandardCompare($1.product.name) == .orderedAscending
+      }
+      self.recipes = recipes.sorted {
+        $0.name.localizedStandardCompare($1.name) == .orderedAscending
+      }
       self.plans = plans
       self.entries = entries
       self.goal = goal
@@ -99,6 +109,84 @@ import Observation
       self.error =
         (error as? NutritionError)?.errorDescription
         ?? "Не удалось сохранить питание. Попробуйте ещё раз."
+      return false
+    }
+  }
+  func personalVersion(of product: FoodProduct) -> SavedFoodProduct {
+    products.first { $0.product.id == product.id } ?? SavedFoodProduct(product: product)
+  }
+  func currentProduct(_ snapshot: FoodProduct) -> FoodProduct {
+    if let product = products.first(where: { $0.product.id == snapshot.id }) {
+      return product.product
+    }
+    if let recipe = recipes.first(where: {
+      "recipe:" + $0.id.uuidString.lowercased() == snapshot.id
+    }),
+      let product = try? recipe.product()
+    {
+      return product
+    }
+    return snapshot
+  }
+  @discardableResult func saveProduct(_ product: SavedFoodProduct) -> Bool {
+    guard canWrite else { return false }
+    do {
+      try repository.saveFoodProduct(product)
+      products.removeAll { $0.id == product.id }
+      products.append(product)
+      products.sort {
+        $0.product.name.localizedStandardCompare($1.product.name) == .orderedAscending
+      }
+      error = nil
+      didChange()
+      return true
+    } catch {
+      self.error =
+        (error as? NutritionError)?.errorDescription
+        ?? "Не удалось сохранить продукт. Повторите попытку."
+      return false
+    }
+  }
+  @discardableResult func deleteProduct(_ product: SavedFoodProduct) -> Bool {
+    guard canWrite else { return false }
+    do {
+      try repository.deleteFoodProduct(id: product.id)
+      products.removeAll { $0.id == product.id }
+      error = nil
+      didChange()
+      return true
+    } catch {
+      self.error = "Не удалось удалить продукт. Повторите попытку."
+      return false
+    }
+  }
+  @discardableResult func saveRecipe(_ recipe: FoodRecipe) -> Bool {
+    guard canWrite else { return false }
+    do {
+      try repository.saveFoodRecipe(recipe)
+      recipes.removeAll { $0.id == recipe.id }
+      recipes.append(recipe)
+      recipes.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+      error = nil
+      didChange()
+      return true
+    } catch {
+      self.error =
+        (error as? NutritionError)?.errorDescription
+        ?? "Не удалось сохранить рецепт. Повторите попытку."
+      return false
+    }
+  }
+  @discardableResult func deleteRecipe(_ recipe: FoodRecipe) -> Bool {
+    guard canWrite else { return false }
+    do {
+      try repository.deleteFoodRecipe(id: recipe.id)
+      recipes.removeAll { $0.id == recipe.id }
+      error = nil
+      didChange()
+      return true
+    } catch {
+      self.error = "Не удалось удалить рецепт. Повторите попытку."
       return false
     }
   }
@@ -425,6 +513,8 @@ import Observation
     supplements = []
     plans = []
     favorites = []
+    products = []
+    recipes = []
     notice = nil
     isPresenting = false
     workspaceID = UUID()

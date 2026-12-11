@@ -95,7 +95,8 @@ private actor RemoteJournal: TrainingRemoteServing {
     case .heartRate: pulse[key.id].map(TrainingValue.heartRate)
     case .exerciseLink:
       try roots.exerciseLinks().first { $0.id == key.id }.map(TrainingValue.exerciseLink)
-    case .foodEntry, .waterEntry, .supplementEntry, .supplementPlan, .nutritionProfile:
+    case .foodEntry, .waterEntry, .supplementEntry, .supplementPlan, .nutritionProfile,
+      .savedFoodProduct, .foodRecipe:
       try roots.currentNutritionValue(key)
     }
   }
@@ -238,6 +239,21 @@ private actor GatedStateStore: TrainingSyncStateStoring {
       timeZoneID: "UTC", remindersEnabled: true)
     let intake = plan.intake(scheduledFor: now, takenAt: now)
     let water = WaterEntry(date: now, milliliters: 250)
+    let personal = SavedFoodProduct(
+      product: FoodProduct(
+        name: "Крупа",
+        per100Units: Nutrients(calories: 200, protein: 10, fat: 4, carbohydrates: 30),
+        servings: [FoodServing(kind: .pack, amount: 500)]))
+    let recipe = FoodRecipe(
+      name: "Каша",
+      ingredients: [FoodPortion(product: personal.product, amount: 250, servingKind: .pack)],
+      yieldGrams: 1000, servingCount: 4)
+    let meal = FoodEntry(
+      date: now, title: "Каша",
+      portions: [FoodPortion(product: try recipe.product(), amount: 250, servingKind: .serving)])
+    try first.roots.saveFoodProduct(personal)
+    try first.roots.saveFoodRecipe(recipe)
+    try first.roots.saveFoodEntry(meal)
     try first.roots.saveSupplementPlan(plan)
     try first.roots.saveSupplementEntry(intake)
     try first.roots.saveWaterEntry(water)
@@ -254,8 +270,16 @@ private actor GatedStateStore: TrainingSyncStateStoring {
     expect(try second.roots.supplementEntries() == [intake])
     expect(try second.roots.waterEntries() == [water])
     expect(try second.roots.nutritionGoal()?.calories == 2100)
+    expect(
+      try second.roots.savedFoodProducts() == [personal] && second.roots.foodRecipes() == [recipe])
     // Editing one drink and logging a second dose offline survives restart and reaches another device.
     await remote.setOffline(true)
+    var changedProduct = personal
+    changedProduct.product.per100Units.calories = 100
+    var changedRecipe = recipe
+    changedRecipe.yieldGrams = 1200
+    try first.roots.saveFoodProduct(changedProduct)
+    try first.roots.saveFoodRecipe(changedRecipe)
     var editedWater = water
     editedWater.milliliters = 500
     editedWater.date = now.addingTimeInterval(3600)
@@ -271,11 +295,17 @@ private actor GatedStateStore: TrainingSyncStateStoring {
     await edited.synchronizeNow()
     await syncB.synchronizeNow()
     expect(try second.roots.waterEntries() == [editedWater])
+    expect(
+      try second.roots.savedFoodProducts() == [changedProduct]
+        && second.roots.foodRecipes() == [changedRecipe])
+    expect(try second.roots.foodEntries() == [meal])
     expect(try Set(second.roots.supplementEntries().map(\.id)) == [intake.id, anotherIntake.id])
     await edited.disconnect()
     await remote.setOffline(true)
     try first.roots.deleteSupplementPlan(id: plan.id)
     try first.roots.deleteWaterEntry(id: water.id)
+    try first.roots.deleteFoodProduct(id: personal.id)
+    try first.roots.deleteFoodRecipe(id: recipe.id)
     let restarted = first.coordinator(remote, storage: storageA)
     try await restarted.connect("account-a")
     await restarted.synchronizeNow()
@@ -287,6 +317,8 @@ private actor GatedStateStore: TrainingSyncStateStoring {
     await online.synchronizeNow()
     await syncB.synchronizeNow()
     expect(try second.roots.supplementPlans().isEmpty && second.roots.waterEntries().isEmpty)
+    expect(try second.roots.savedFoodProducts().isEmpty && second.roots.foodRecipes().isEmpty)
+    expect(try second.roots.foodEntries() == [meal])
     expect(try Set(second.roots.supplementEntries().map(\.id)) == [intake.id, anotherIntake.id])
     await online.disconnect()
     await syncB.disconnect()
@@ -531,6 +563,16 @@ private actor GatedStateStore: TrainingSyncStateStoring {
     expect(linksUpgrade.cursor == 0 && linksUpgrade.exerciseLinksFeedVersion == 1)
     expect(linksUpgrade.baselines == state.baselines && linksUpgrade.conflicts == state.conflicts)
     expect(try await storage.load("account-a") == linksUpgrade)
+    var preFoods =
+      try JSONSerialization.jsonObject(with: TrainingCoding.encoder().encode(state))
+      as! [String: Any]
+    preFoods.removeValue(forKey: "foodLibraryFeedVersion")
+    try JSONSerialization.data(withJSONObject: preFoods).write(
+      to: stateDirectory.appendingPathComponent("account-a.json"))
+    let foodsUpgrade = try await storage.load("account-a")
+    expect(foodsUpgrade.cursor == 0 && foodsUpgrade.foodLibraryFeedVersion == 1)
+    expect(foodsUpgrade.baselines == state.baselines && foodsUpgrade.conflicts == state.conflicts)
+    expect(try await storage.load("account-a") == foodsUpgrade)
     try Data("broken".utf8).write(to: stateDirectory.appendingPathComponent("account-a.json"))
     do {
       _ = try await storage.load("account-a")

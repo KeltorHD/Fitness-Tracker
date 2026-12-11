@@ -7,6 +7,39 @@ import XCTest
 @testable import FitLife
 
 @MainActor final class NutritionTests: XCTestCase {
+  func testPersonalFoodAndRecipePersistWithoutMutatingMealHistoryAcrossAccounts() throws {
+    let repository = try SwiftDataWorkoutRepository(inMemory: true)
+    let personal = SavedFoodProduct(
+      product: FoodProduct(
+        name: "Продукт",
+        per100Units: Nutrients(calories: 200, protein: 10, fat: 4, carbohydrates: 30),
+        servings: [FoodServing(kind: .piece, amount: 50)]))
+    let ingredient = try FoodPortion(product: personal.product).settingQuantity(2, kind: .piece)
+    let recipe = FoodRecipe(
+      name: "Рецепт", ingredients: [ingredient], yieldGrams: 400, servingCount: 2)
+    let meal = FoodEntry(
+      title: "Еда",
+      portions: [try FoodPortion(product: recipe.product()).settingQuantity(1, kind: .serving)])
+    try repository.saveFoodProduct(personal)
+    try repository.saveFoodRecipe(recipe)
+    try repository.saveFoodEntry(meal)
+    XCTAssertEqual(try repository.savedFoodProducts(), [personal])
+    XCTAssertEqual(try repository.foodRecipes(), [recipe])
+    var changed = personal
+    changed.product.per100Units.calories = 1
+    try repository.saveFoodProduct(changed)
+    XCTAssertEqual(try repository.foodRecipes(), [recipe])
+    XCTAssertEqual(try repository.foodEntries(), [meal])
+    try repository.activateTrainingAccount("account-one")
+    try repository.activateTrainingAccount("account-two")
+    XCTAssertTrue(try repository.savedFoodProducts().isEmpty)
+    XCTAssertTrue(try repository.foodRecipes().isEmpty)
+    try repository.activateTrainingAccount("account-one")
+    try repository.deleteFoodProduct(id: personal.id)
+    try repository.deleteFoodRecipe(id: recipe.id)
+    XCTAssertEqual(try repository.foodEntries(), [meal])
+  }
+
   func testFoodCatalogIsBundledWithTheAppAndSearchesWithoutHTTP() async throws {
     let client = BundledFoodSearchClient()
     let products = try await client.search("гречневая каша", preferRussian: true)

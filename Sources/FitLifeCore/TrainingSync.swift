@@ -2,10 +2,12 @@ import Foundation
 
 public enum TrainingKind: String, Codable, CaseIterable, Sendable {
   case workout, template, bodyWeight, heartRate, foodEntry, waterEntry, supplementEntry,
-    supplementPlan, nutritionProfile, exerciseLink
+    supplementPlan, nutritionProfile, exerciseLink, savedFoodProduct, foodRecipe
   public var isNutrition: Bool {
     switch self {
-    case .foodEntry, .waterEntry, .supplementEntry, .supplementPlan, .nutritionProfile: true
+    case .foodEntry, .waterEntry, .supplementEntry, .supplementPlan, .nutritionProfile,
+      .savedFoodProduct, .foodRecipe:
+      true
     default: false
     }
   }
@@ -32,9 +34,13 @@ public enum TrainingValue: Codable, Equatable, Sendable {
   case supplementPlan(SupplementPlan)
   case nutritionProfile(NutritionProfile)
   case exerciseLink(ExerciseLink)
+  case savedFoodProduct(SavedFoodProduct)
+  case foodRecipe(FoodRecipe)
 
   public var key: TrainingRecordKey {
     switch self {
+    case .savedFoodProduct(let value): TrainingRecordKey(kind: .savedFoodProduct, id: value.id)
+    case .foodRecipe(let value): TrainingRecordKey(kind: .foodRecipe, id: value.id)
     case .workout(let value): TrainingRecordKey(kind: .workout, id: value.id)
     case .template(let value): TrainingRecordKey(kind: .template, id: value.id)
     case .bodyWeight(let value): TrainingRecordKey(kind: .bodyWeight, id: value.id)
@@ -50,6 +56,7 @@ public enum TrainingValue: Codable, Equatable, Sendable {
 
   public var title: String? {
     switch self {
+    case .savedFoodProduct, .foodRecipe: nil
     case .workout(let value): value.name
     case .template(let value): value.name
     case .foodEntry: nil
@@ -63,6 +70,8 @@ public enum TrainingValue: Codable, Equatable, Sendable {
 
   public func validate() throws {
     switch self {
+    case .savedFoodProduct(let value): try value.validate()
+    case .foodRecipe(let value): try value.validate()
     case .workout(let value): try Validation.workout(value)
     case .template(let value): try Validation.template(value)
     case .bodyWeight(let value): try Validation.bodyWeightEntry(value)
@@ -95,6 +104,8 @@ public enum TrainingValue: Codable, Equatable, Sendable {
 
   static func decodePayload(kind: TrainingKind, from decoder: any Decoder) throws -> Self {
     switch kind {
+    case .savedFoodProduct: .savedFoodProduct(try SavedFoodProduct(from: decoder))
+    case .foodRecipe: .foodRecipe(try FoodRecipe(from: decoder))
     case .workout: .workout(try Workout(from: decoder))
     case .template: .template(try WorkoutTemplate(from: decoder))
     case .bodyWeight: .bodyWeight(try BodyWeightEntry(from: decoder))
@@ -110,6 +121,8 @@ public enum TrainingValue: Codable, Equatable, Sendable {
 
   func encodePayload(to encoder: any Encoder) throws {
     switch self {
+    case .savedFoodProduct(let value): try value.encode(to: encoder)
+    case .foodRecipe(let value): try value.encode(to: encoder)
     case .workout(let value): try value.encode(to: encoder)
     case .bodyWeight(let value): try value.encode(to: encoder)
     case .foodEntry(let value): try value.encode(to: encoder)
@@ -327,7 +340,7 @@ public struct TrainingJournalSnapshot: Equatable, Sendable {
       case (.exerciseLink, .exerciseLink(let value)): links[change.key.id] = value
       case (.exerciseLink, nil): links[change.key.id] = nil
       case (.foodEntry, _), (.waterEntry, _), (.supplementEntry, _),
-        (.supplementPlan, _), (.nutritionProfile, _):
+        (.supplementPlan, _), (.nutritionProfile, _), (.savedFoodProduct, _), (.foodRecipe, _):
         break
       default: throw TrainingSyncError.invalidData
       }

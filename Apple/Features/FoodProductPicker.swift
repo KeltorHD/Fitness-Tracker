@@ -12,6 +12,8 @@ struct FoodProductPicker: View {
   @State private var submittedQuery = ""
   @State private var selected: FoodProduct?
   @State private var amount = "100"
+  @State private var servingKind: FoodServingKind?
+  @State private var productDraft: SavedFoodProduct?
   @State private var manual = false
   @State private var error: String?
   @State private var source = FoodPickerSource.search
@@ -19,10 +21,10 @@ struct FoodProductPicker: View {
   @State private var scannedCode: String?
   @FocusState private var queryFocused: Bool
   let diary: NutritionDiaryModel
-  let add: (FoodProduct, Double) throws -> Void
+  let add: (FoodPortion) throws -> Void
   init(
     diary: NutritionDiaryModel,
-    add: @escaping (FoodProduct, Double) throws -> Void
+    add: @escaping (FoodPortion) throws -> Void
   ) {
     self.diary = diary
     self.add = add
@@ -67,15 +69,20 @@ struct FoodProductPicker: View {
           if let code = FoodBarcode.normalized(selected.barcode ?? selected.id) {
             LabeledContent(L10n.text("Штрихкод", locale: locale), value: code).font(.caption)
           }
-          Picker(
+          LabeledContent(
             L10n.text("Единицы на упаковке", locale: locale),
-            selection: Binding(
-              get: { selected.unit }, set: { self.selected?.unit = $0 })
-          ) {
-            ForEach(FoodQuantityUnit.allCases, id: \.self) { unit in
-              Text(L10n.text(unit.symbol, locale: locale)).tag(unit)
+            value: L10n.text(selected.unit.symbol, locale: locale))
+          if let sizes = selected.servings, !sizes.isEmpty {
+            Picker(L10n.text("Единица порции", locale: locale), selection: $servingKind) {
+              Text(L10n.text(selected.unit.symbol, locale: locale)).tag(FoodServingKind?.none)
+              ForEach(sizes, id: \.kind) {
+                Text(L10n.text($0.kind.title, locale: locale)).tag(Optional($0.kind))
+              }
             }
           }
+          Button(L10n.text("Исправить продукт и КБЖУ", locale: locale)) {
+            productDraft = diary.personalVersion(of: selected)
+          }.accessibilityIdentifier("editSelectedFood")
           NutrientValues(value: selected.per100Units)
           FoodProductSource(product: selected)
           Text(
@@ -83,21 +90,27 @@ struct FoodProductPicker: View {
               selected.unit == .grams ? "%@ ккал на 100 г" : "%@ ккал на 100 мл",
               selected.per100Units.calories.formatted(), locale: locale))
           TextField(
-            L10n.text(selected.unit == .grams ? "Масса, г" : "Объём, мл", locale: locale),
+            L10n.text(
+              servingKind == nil
+                ? (selected.unit == .grams ? "Масса, г" : "Объём, мл") : "Количество",
+              locale: locale),
             text: $amount
           ).keyboardType(.decimalPad)
             .accessibilityIdentifier("foodGrams")
           HStack {
-            ForEach([50, 100, 150, 200], id: \.self) { value in
+            ForEach(servingKind == nil ? [50, 100, 150, 200] : [1, 2, 3, 4], id: \.self) { value in
               Button(
                 L10n.format(
-                  selected.unit == .grams ? "%@ г" : "%@ мл", String(value), locale: locale)
+                  servingKind == nil ? (selected.unit == .grams ? "%@ г" : "%@ мл") : "%@",
+                  String(value), locale: locale)
               ) { amount = String(value) }
               .buttonStyle(.bordered).controlSize(.small)
             }
           }
-          if let value = try? NutritionInput.number(amount), value > 0, value <= 10_000 {
-            let nutrients = FoodPortion(product: selected, amount: value).nutrients
+          if let portion = try? FoodPortion(product: selected).settingQuantity(
+            NutritionInput.number(amount), kind: servingKind)
+          {
+            let nutrients = portion.nutrients
             Text(L10n.text("В выбранной порции", locale: locale)).font(.headline)
             Text(
               L10n.format(
@@ -114,6 +127,16 @@ struct FoodProductPicker: View {
           }
         }
       }
+      NavigationLink {
+        FoodLibraryView(model: diary) { product in
+          selected = product
+          amount = "100"
+          servingKind = nil
+        }
+      } label: {
+        Label(L10n.text("Мои продукты и рецепты", locale: locale), systemImage: "books.vertical")
+      }
+      .accessibilityIdentifier("pickPersonalFood")
       Picker(L10n.text("Источник продуктов", locale: locale), selection: $source) {
         Text(L10n.text("Поиск", locale: locale)).tag(FoodPickerSource.search)
         Text(L10n.text("Недавние", locale: locale)).tag(FoodPickerSource.recent)
@@ -181,6 +204,7 @@ struct FoodProductPicker: View {
       selected = nil
       searchID = nil
     }
+    .onChange(of: servingKind) { amount = servingKind == nil ? "100" : "1" }
     .sheet(
       isPresented: $scanning,
       onDismiss: {
@@ -195,16 +219,34 @@ struct FoodProductPicker: View {
         scanning = false
       }
     }
+    .sheet(item: $productDraft) { draft in
+      NavigationStack {
+        FoodProductEditor(diary: diary, product: draft) { saved, _ in
+          selected = saved.product
+          amount = "100"
+          servingKind = nil
+        }
+      }
+    }
     .navigationDestination(isPresented: $manual) {
-      ManualFoodEditor(barcode: FoodBarcode.normalized(model.query)) { product, amount in
-        try add(product, amount)
+      FoodProductEditor(
+        diary: diary,
+        product: SavedFoodProduct(
+          product: FoodProduct(
+            name: "", per100Units: Nutrients(), barcode: FoodBarcode.normalized(model.query))),
+        includesPortion: true
+      ) { _, portion in
+        guard let portion else { throw NutritionError.invalidPortion }
+        try add(portion)
         dismiss()
       }
     }
   }
   private func finish(_ product: FoodProduct) {
     do {
-      try add(product, NutritionInput.number(amount))
+      try add(
+        FoodPortion(product: product).settingQuantity(
+          NutritionInput.number(amount), kind: servingKind))
       dismiss()
     } catch { self.error = error.localizedDescription }
   }
@@ -216,14 +258,17 @@ struct FoodProductPicker: View {
     submittedQuery = model.query
     selected = online ? nil : diary.localProduct(barcode: model.query)
     amount = "100"
+    servingKind = nil
     searchID = selected == nil ? UUID() : nil
   }
-  private func productRow(_ product: FoodProduct) -> some View {
-    HStack(spacing: 12) {
+  private func productRow(_ snapshot: FoodProduct) -> some View {
+    let product = diary.currentProduct(snapshot)
+    return HStack(spacing: 12) {
       VStack(alignment: .leading, spacing: 4) {
         Button {
           selected = product
           amount = "100"
+          servingKind = nil
         } label: {
           productLabel(product)
         }.buttonStyle(.plain).accessibilityIdentifier("foodProduct_\(product.id)")
@@ -255,78 +300,5 @@ struct FoodProductPicker: View {
         if !product.brand.isEmpty { Text(product.brand).font(.caption).foregroundStyle(.secondary) }
       }
     }
-  }
-}
-
-private struct ManualFoodEditor: View {
-  @Environment(\.locale) private var locale
-  @State private var unit: FoodQuantityUnit = .grams
-  @State private var name = ""
-  @State private var calories = ""
-  @State private var protein = ""
-  @State private var fat = ""
-  @State private var carbs = ""
-  @State private var amount = "100"
-  @State private var error: String?
-  @State private var barcode: String
-  let add: (FoodProduct, Double) throws -> Void
-  init(barcode: String?, add: @escaping (FoodProduct, Double) throws -> Void) {
-    _barcode = State(initialValue: barcode ?? "")
-    self.add = add
-  }
-  var body: some View {
-    Form {
-      Section {
-        TextField(L10n.text("Название продукта", locale: locale), text: $name)
-          .accessibilityIdentifier("manualFoodName")
-        TextField(L10n.text("Штрихкод (необязательно)", locale: locale), text: $barcode)
-          .keyboardType(.numberPad).accessibilityIdentifier("manualFoodBarcode")
-        Picker(L10n.text("Единицы на упаковке", locale: locale), selection: $unit) {
-          ForEach(FoodQuantityUnit.allCases, id: \.self) { unit in
-            Text(L10n.text(unit.symbol, locale: locale)).tag(unit)
-          }
-        }
-      }
-      Section(
-        L10n.text(unit == .grams ? "На 100 г продукта" : "На 100 мл продукта", locale: locale)
-      ) {
-        numberField("Калории, ккал", $calories, "manualCalories")
-        numberField("Белки, г", $protein, "manualProtein")
-        numberField("Жиры, г", $fat, "manualFat")
-        numberField("Углеводы, г", $carbs, "manualCarbs")
-      }
-      Section {
-        numberField(unit == .grams ? "Масса, г" : "Объём, мл", $amount, "manualGrams")
-        Button(L10n.text("Добавить в блюдо", locale: locale)) { save() }.accessibilityIdentifier(
-          "saveManualFood")
-      }
-      if let error { Text(L10n.text(error, locale: locale)).foregroundStyle(.red) }
-    }.scrollDismissesKeyboard(.interactively).navigationTitle(
-      L10n.text("Свой продукт", locale: locale))
-  }
-  private func numberField(_ title: String, _ binding: Binding<String>, _ identifier: String)
-    -> some View
-  {
-    HStack {
-      Text(L10n.text(title, locale: locale))
-      TextField(L10n.text(title, locale: locale), text: binding).keyboardType(.decimalPad)
-        .multilineTextAlignment(.trailing).accessibilityIdentifier(identifier)
-    }
-  }
-  private func save() {
-    do {
-      let values = try Nutrients(
-        calories: NutritionInput.number(calories), protein: NutritionInput.number(protein),
-        fat: NutritionInput.number(fat), carbohydrates: NutritionInput.number(carbs))
-      let code = barcode.trimmingCharacters(in: .whitespacesAndNewlines)
-      guard code.isEmpty || FoodBarcode.normalized(code) != nil else {
-        throw FoodSearchError.invalidQuery
-      }
-      let product = FoodProduct(
-        id: code.isEmpty ? UUID().uuidString : code, name: name, per100Units: values, unit: unit)
-      let portion = try NutritionInput.number(amount)
-      try FoodPortion(product: product, amount: portion).validate()
-      try add(product, portion)
-    } catch { self.error = error.localizedDescription }
   }
 }

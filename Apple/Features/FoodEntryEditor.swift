@@ -13,6 +13,9 @@ struct FoodEntryEditor: View {
   @State private var selection: PhotosPickerItem?
   @State private var isTransferringPhoto = false
   @State private var addingFood = false
+  @State private var productDraft: SavedFoodProduct?
+  @State private var editingPortionID: UUID?
+  @State private var recipeDraft: FoodRecipe?
   init(diary: NutritionDiaryModel, entry: FoodEntry) {
     self.diary = diary
     workspaceID = diary.workspaceID
@@ -36,7 +39,13 @@ struct FoodEntryEditor: View {
         }
         Section(L10n.text("Состав", locale: locale)) {
           ForEach($model.entry.portions) { $portion in
-            FoodPortionEditor(portion: $portion) {
+            FoodPortionEditor(
+              portion: $portion,
+              editProduct: {
+                editingPortionID = portion.id
+                productDraft = diary.personalVersion(of: portion.product)
+              }
+            ) {
               model.entry.portions.removeAll { $0.id == portion.id }
             }
           }
@@ -45,9 +54,16 @@ struct FoodEntryEditor: View {
           }
           .accessibilityIdentifier("addProduct")
           if !model.entry.portions.isEmpty
-            && model.entry.portions.allSatisfy({ $0.amount.isFinite && $0.amount > 0 })
+            && model.entry.portions.allSatisfy({ (try? $0.validate()) != nil })
           {
-            NutrientValues(value: model.entry.nutrients)
+            NutritionTotalValues(value: model.entry.nutrients).accessibilityIdentifier(
+              "foodEntryTotal")
+          }
+          if !model.entry.portions.isEmpty {
+            Button(L10n.text("Сохранить как рецепт", locale: locale)) {
+              recipeDraft = FoodRecipe(
+                name: model.entry.title, ingredients: model.entry.portions, note: model.entry.note)
+            }.accessibilityIdentifier("createRecipeFromMeal")
           }
         }
         Section {
@@ -80,10 +96,19 @@ struct FoodEntryEditor: View {
         .inline
       )
       .navigationDestination(isPresented: $addingFood) {
-        FoodProductPicker(diary: diary) {
-          product, amount in
-          try model.add(product, amount: amount)
+        FoodProductPicker(diary: diary) { try model.add($0) }
+      }
+      .sheet(item: $productDraft) { product in
+        NavigationStack {
+          FoodProductEditor(diary: diary, product: product) { saved, _ in
+            if let editingPortionID {
+              model.replaceProduct(saved.product, portionID: editingPortionID)
+            }
+          }
         }
+      }
+      .sheet(item: $recipeDraft) { recipe in
+        NavigationStack { FoodRecipeEditor(diary: diary, recipe: recipe) }
       }
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -125,44 +150,5 @@ struct FoodEntryEditor: View {
     do {
       if diary.save(try model.validatedEntry()) { dismiss() } else { model.error = diary.error }
     } catch { model.error = error.localizedDescription }
-  }
-}
-
-private struct FoodPortionEditor: View {
-  @Environment(\.locale) private var locale
-  @Binding var portion: FoodPortion
-  @State private var text: String
-  let remove: () -> Void
-  init(portion: Binding<FoodPortion>, remove: @escaping () -> Void) {
-    _portion = portion
-    self.remove = remove
-    _text = State(initialValue: portion.wrappedValue.amount.formatted(.number.grouping(.never)))
-  }
-  var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Text(portion.product.name).font(.headline)
-      HStack {
-        let title = portion.product.unit == .grams ? "Масса, г" : "Объём, мл"
-        Text(L10n.text(title, locale: locale))
-        TextField(L10n.text(title, locale: locale), text: $text)
-          .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
-      }
-      if !portion.amount.isFinite || portion.amount <= 0 || portion.amount > 10_000 {
-        Text(L10n.text("Укажите размер порции больше нуля и не больше 10 000.", locale: locale))
-          .font(.caption).foregroundStyle(.red)
-      }
-      if portion.amount.isFinite, portion.amount > 0, portion.amount <= 10_000 {
-        Text(
-          L10n.format(
-            "%@ ккал",
-            portion.nutrients.calories.formatted(.number.precision(.fractionLength(0...1))),
-            locale: locale)
-        )
-        .font(.subheadline).foregroundStyle(.secondary)
-      }
-      FoodProductSource(product: portion.product)
-      Button(L10n.text("Убрать продукт", locale: locale), role: .destructive, action: remove).font(
-        .caption)
-    }.onChange(of: text) { portion.amount = (try? NutritionInput.number(text)) ?? .nan }
   }
 }

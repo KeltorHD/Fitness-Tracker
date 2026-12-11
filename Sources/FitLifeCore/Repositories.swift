@@ -159,6 +159,15 @@ extension WorkoutRepository {
 
 // Used by UI tests with the same nutrition contract as the production repository.
 extension MemoryWorkoutRepository: NutritionRepository {
+  public func savedFoodProducts() throws -> [SavedFoodProduct] { try nutrition.savedFoodProducts() }
+  public func saveFoodProduct(_ product: SavedFoodProduct) throws {
+    try nutrition.saveFoodProduct(product)
+  }
+  public func deleteFoodProduct(id: UUID) throws { try nutrition.deleteFoodProduct(id: id) }
+  public func foodRecipes() throws -> [FoodRecipe] { try nutrition.foodRecipes() }
+  public func saveFoodRecipe(_ recipe: FoodRecipe) throws { try nutrition.saveFoodRecipe(recipe) }
+  public func deleteFoodRecipe(id: UUID) throws { try nutrition.deleteFoodRecipe(id: id) }
+
   public func foodEntries() throws -> [FoodEntry] { try nutrition.foodEntries() }
   public func saveFoodEntry(_ entry: FoodEntry) throws { try nutrition.saveFoodEntry(entry) }
   public func saveFoodEntries(_ entries: [FoodEntry]) throws {

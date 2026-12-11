@@ -22,11 +22,17 @@ import Observation
     }
   }
   func add(_ product: FoodProduct, amount: Double) throws {
-    let portion = FoodPortion(product: product, amount: amount)
+    try add(FoodPortion(product: product, amount: amount))
+  }
+  func add(_ portion: FoodPortion) throws {
     try portion.validate()
     guard entry.portions.count < 100 else { throw NutritionError.invalidEntry }
     entry.portions.append(portion)
-    if entry.title.isEmpty { entry.title = product.name }
+    if entry.title.isEmpty { entry.title = portion.product.name }
+  }
+  func replaceProduct(_ product: FoodProduct, portionID: UUID) {
+    guard let index = entry.portions.firstIndex(where: { $0.id == portionID }) else { return }
+    entry.portions[index] = entry.portions[index].replacingProduct(product)
   }
   func validatedEntry() throws -> FoodEntry {
     var result = entry

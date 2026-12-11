@@ -11,6 +11,31 @@ private func expectSupplement(_ value: Bool) { precondition(value) }
 
 @MainActor private final class FailingRepository: NutritionRepository {
   let memory = MemoryNutritionRepository()
+  func savedFoodProducts() throws -> [SavedFoodProduct] {
+    if fail { throw Failure.expected }
+    return try memory.savedFoodProducts()
+  }
+  func saveFoodProduct(_ product: SavedFoodProduct) throws {
+    if fail { throw Failure.expected }
+    return try memory.saveFoodProduct(product)
+  }
+  func deleteFoodProduct(id: UUID) throws {
+    if fail { throw Failure.expected }
+    return try memory.deleteFoodProduct(id: id)
+  }
+  func foodRecipes() throws -> [FoodRecipe] {
+    if fail { throw Failure.expected }
+    return try memory.foodRecipes()
+  }
+  func saveFoodRecipe(_ recipe: FoodRecipe) throws {
+    if fail { throw Failure.expected }
+    return try memory.saveFoodRecipe(recipe)
+  }
+  func deleteFoodRecipe(id: UUID) throws {
+    if fail { throw Failure.expected }
+    return try memory.deleteFoodRecipe(id: id)
+  }
+
   var fail = false
   var failSupplementReads = false
   func foodEntries() throws -> [FoodEntry] {
@@ -472,6 +497,7 @@ private final class FoodURLProtocol: URLProtocol {
     )
   }
   @MainActor static func main() async throws {
+    try foodLibraryEditing()
     try await bundledCatalog()
     try await waterHistoryAndDailyIntakes()
     try supplements()
@@ -603,6 +629,60 @@ private final class FoodURLProtocol: URLProtocol {
     try await checkCatalogRouting(session: session)
     print(
       "Nutrition: persistence failures, demo isolation, input, stale/cancelled search, HTTP fixtures and rate limit passed (no network)."
+    )
+  }
+  @MainActor private static func foodLibraryEditing() throws {
+    let repository = FailingRepository()
+    let diary = NutritionDiaryModel(repository: repository)
+    let source = FoodProduct(
+      name: "Тест", per100Units: Nutrients(calories: 200, protein: 10, fat: 4, carbohydrates: 30))
+    let editor = FoodProductEditorModel(product: SavedFoodProduct(product: source))
+    editor.calories = "123,4"
+    editor.piece = "50"
+    let saved = try editor.validatedProduct()
+    precondition(diary.saveProduct(saved))
+    editor.quantityKind = .piece
+    editor.quantity = "2"
+    let portion = try editor.validatedPortion(product: saved.product)
+    precondition(portion.amount == 100 && portion.nutrients.calories == 123.4)
+    let recipeEditor = FoodRecipeEditorModel(recipe: FoodRecipe(name: "Рецепт"))
+    try recipeEditor.add(portion)
+    recipeEditor.yieldText = "400"
+    recipeEditor.countText = "2"
+    let recipe = try recipeEditor.validatedRecipe()
+    precondition(diary.saveRecipe(recipe))
+    let entry = FoodEntry(
+      date: Date(timeIntervalSince1970: 1_700_000_000.125), title: "Еда", portions: [portion])
+    precondition(diary.save(entry))
+    repository.fail = true
+    var changed = saved
+    changed.product.per100Units.calories = 1
+    precondition(!diary.saveProduct(changed) && diary.products == [saved])
+    precondition(!diary.deleteRecipe(recipe) && diary.recipes == [recipe])
+    repository.fail = false
+    precondition(diary.saveProduct(changed))
+    precondition(diary.currentProduct(saved.product) == changed.product)
+    let recipeSnapshot = try recipe.product()
+    var changedRecipe = recipe
+    changedRecipe.yieldGrams = 200
+    precondition(diary.saveRecipe(changedRecipe))
+    let currentRecipeProduct = try changedRecipe.product()
+    precondition(diary.currentProduct(recipeSnapshot) == currentRecipeProduct)
+    precondition(diary.entries == [entry])
+    precondition(diary.deleteProduct(saved) && diary.deleteRecipe(recipe))
+    precondition(diary.entries == [entry])
+    precondition(diary.saveProduct(saved) && diary.saveRecipe(recipe))
+    diary.switchWorkspace(isDemo: true)
+    precondition(diary.products.isEmpty && diary.recipes.isEmpty)
+    diary.switchWorkspace(isDemo: false)
+    precondition(diary.products == [saved] && diary.recipes == [recipe])
+    recipeEditor.countText = "1.5"
+    do {
+      _ = try recipeEditor.validatedRecipe()
+      preconditionFailure("Accepted fractional number of recipe servings")
+    } catch is NutritionError {}
+    print(
+      "Personal foods/recipes: edited labels, explicit weights, failed writes/deletes, independent history and demo isolation passed."
     )
   }
   @MainActor private static func bundledCatalog() async throws {
