@@ -1,0 +1,23 @@
+{
+  "offRowsScanned": 4954788,
+  "selection": "USDA selection.tsv; OFF sold in Russia, Cyrillic name, explicit g/ml packaging units, complete valid KBJU, no reported nutrition-data errors; no images or contributor metadata.",
+  "sources": [
+    {
+      "archiveSHA256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+      "count": 126,
+      "extract": "usda.selected.json",
+      "extractSHA256": "d5642501683f47f54f87d83fc8450e5ffb91508a471c2f76ce69bc9c20cb438c",
+      "name": "USDA SR Legacy 2018-04",
+      "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
+    },
+    {
+      "archiveSHA256": "9e3834866cca24a8af0be7d537fc09a2eda030d5f5ba4f6eccf185727c1e49e4",
+      "count": 8511,
+      "extract": "off.selected.json",
+      "extractSHA256": "ad2f98111c5a54db8a95eae051fcf25af620dbd57ab8043224a8e2f56028bc70",
+      "name": "Open Food Facts CSV",
+      "url": "https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz"
+    }
+  ],
+  "version": "2026-12-11"
+}

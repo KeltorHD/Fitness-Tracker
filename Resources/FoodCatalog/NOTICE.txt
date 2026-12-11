@@ -1,0 +1,23 @@
+FitLife bundled food catalog, version 2026-12-11
+
+Contains information from Open Food Facts contributors, made available under
+the Open Database License (ODbL) 1.0:
+https://world.openfoodfacts.org
+https://opendatacommons.org/licenses/odbl/1-0/
+
+This adapted combined reference catalog, including Russian adaptations, is
+made available under ODbL 1.0. A machine-readable copy is catalog.json, supplied
+in this directory and accessible through Share bundled catalog in the app.
+The full license is LICENSE.txt. This data license does not license application
+software. Individual OFF contents are available under the Database Contents
+License: https://opendatacommons.org/licenses/dbcl/1-0/
+
+Also contains information from U.S. Department of Agriculture, Agricultural
+Research Service. FoodData Central, SR Legacy release April 2018.
+USDA data are public domain under CC0 1.0:
+https://fdc.nal.usda.gov/api-guide/
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Only selected products are included. No product images or contributor metadata
+are bundled. Verify nutrition values and the 100 g / 100 ml basis on packaging.
+USDA entries use 100 grams, including liquids.

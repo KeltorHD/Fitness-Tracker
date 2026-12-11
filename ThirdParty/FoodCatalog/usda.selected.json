@@ -1,0 +1,1640 @@
+[
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Oil, flaxseed, cold pressed",
+    "fdc_id": "167702",
+    "food_category_id": "4",
+    "nutrients": {
+      "1003": "0.11",
+      "1004": "99.98",
+      "1005": "0",
+      "1008": "884"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Lemons, raw, without peel",
+    "fdc_id": "167746",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "1.1",
+      "1004": "0.3",
+      "1005": "9.32",
+      "1008": "29"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Raspberries, raw",
+    "fdc_id": "167755",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "1.2",
+      "1004": "0.65",
+      "1005": "11.94",
+      "1008": "52"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Strawberries, raw",
+    "fdc_id": "167762",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "0.67",
+      "1004": "0.3",
+      "1005": "7.68",
+      "1008": "32"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Watermelon, raw",
+    "fdc_id": "167765",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "0.61",
+      "1004": "0.15",
+      "1005": "7.55",
+      "1008": "30"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Kiwifruit, green, raw",
+    "fdc_id": "168153",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "1.14",
+      "1004": "0.52",
+      "1005": "14.66",
+      "1008": "61"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Pork, fresh, loin, tenderloin, separable lean only, raw",
+    "fdc_id": "168249",
+    "food_category_id": "10",
+    "nutrients": {
+      "1003": "20.95",
+      "1004": "2.17",
+      "1005": "0",
+      "1008": "109"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Pork, fresh, loin, tenderloin, separable lean only, cooked, roasted",
+    "fdc_id": "168250",
+    "food_category_id": "10",
+    "nutrients": {
+      "1003": "26.17",
+      "1004": "3.51",
+      "1005": "0",
+      "1008": "143"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Cucumber, with peel, raw",
+    "fdc_id": "168409",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "0.65",
+      "1004": "0.11",
+      "1005": "3.63",
+      "1008": "15"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Mushrooms, Chanterelle, raw",
+    "fdc_id": "168422",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "1.49",
+      "1004": "0.53",
+      "1005": "6.86",
+      "1008": "32"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Pumpkin, raw",
+    "fdc_id": "168448",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "1",
+      "1004": "0.1",
+      "1005": "6.5",
+      "1008": "26"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Spinach, raw",
+    "fdc_id": "168462",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "2.86",
+      "1004": "0.39",
+      "1005": "3.63",
+      "1008": "23"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Spinach, cooked, boiled, drained, without salt",
+    "fdc_id": "168463",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "2.97",
+      "1004": "0.26",
+      "1005": "3.75",
+      "1008": "23"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Mushrooms, oyster, raw",
+    "fdc_id": "168580",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "3.31",
+      "1004": "0.41",
+      "1005": "6.09",
+      "1008": "33"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Millet, cooked",
+    "fdc_id": "168871",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "3.51",
+      "1004": "1",
+      "1005": "23.67",
+      "1008": "119"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Quinoa, uncooked",
+    "fdc_id": "168874",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "14.12",
+      "1004": "6.07",
+      "1005": "64.16",
+      "1008": "368"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Quinoa, cooked",
+    "fdc_id": "168917",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "4.4",
+      "1004": "1.92",
+      "1005": "21.3",
+      "1008": "120"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Pasta, dry, unenriched",
+    "fdc_id": "168927",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "13.04",
+      "1004": "1.51",
+      "1005": "74.67",
+      "1008": "371"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Melons, cantaloupe, raw",
+    "fdc_id": "169092",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "0.84",
+      "1004": "0.19",
+      "1005": "8.16",
+      "1008": "34"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Oranges, raw, all commercial varieties",
+    "fdc_id": "169097",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "0.94",
+      "1004": "0.12",
+      "1005": "11.75",
+      "1008": "47"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Pears, raw",
+    "fdc_id": "169118",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "0.36",
+      "1004": "0.14",
+      "1005": "15.23",
+      "1008": "57"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Pineapple, raw, all varieties",
+    "fdc_id": "169124",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "0.54",
+      "1004": "0.12",
+      "1005": "13.12",
+      "1008": "50"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Beets, raw",
+    "fdc_id": "169145",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "1.61",
+      "1004": "0.17",
+      "1005": "9.56",
+      "1008": "43"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Cucumber, peeled, raw",
+    "fdc_id": "169225",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "0.59",
+      "1004": "0.16",
+      "1005": "2.16",
+      "1008": "10"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Eggplant, raw",
+    "fdc_id": "169228",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "0.98",
+      "1004": "0.18",
+      "1005": "5.88",
+      "1008": "25"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Garlic, raw",
+    "fdc_id": "169230",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "6.36",
+      "1004": "0.5",
+      "1005": "33.06",
+      "1008": "149"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Lettuce, cos or romaine, raw",
+    "fdc_id": "169247",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "1.23",
+      "1004": "0.3",
+      "1005": "3.29",
+      "1008": "17"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Lettuce, iceberg (includes crisphead types), raw",
+    "fdc_id": "169248",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "0.9",
+      "1004": "0.14",
+      "1005": "2.97",
+      "1008": "14"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Mushrooms, white, raw",
+    "fdc_id": "169251",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "3.09",
+      "1004": "0.34",
+      "1005": "3.26",
+      "1008": "22"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Radishes, raw",
+    "fdc_id": "169276",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "0.68",
+      "1004": "0.1",
+      "1005": "3.4",
+      "1008": "16"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Squash, summer, zucchini, includes skin, raw",
+    "fdc_id": "169291",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "1.21",
+      "1004": "0.32",
+      "1005": "3.11",
+      "1008": "17"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Squash, winter, butternut, raw",
+    "fdc_id": "169295",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "1",
+      "1004": "0.1",
+      "1005": "11.69",
+      "1008": "45"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Peppers, sweet, yellow, raw",
+    "fdc_id": "169383",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "1",
+      "1004": "0.21",
+      "1005": "6.32",
+      "1008": "27"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Seeds, flaxseed",
+    "fdc_id": "169414",
+    "food_category_id": "12",
+    "nutrients": {
+      "1003": "18.29",
+      "1004": "42.16",
+      "1005": "28.88",
+      "1008": "534"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Honey",
+    "fdc_id": "169640",
+    "food_category_id": "19",
+    "nutrients": {
+      "1003": "0.3",
+      "1004": "0",
+      "1005": "82.4",
+      "1008": "304"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Sugars, granulated",
+    "fdc_id": "169655",
+    "food_category_id": "19",
+    "nutrients": {
+      "1003": "0",
+      "1004": "0",
+      "1005": "99.98",
+      "1008": "387"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Couscous, dry",
+    "fdc_id": "169699",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "12.76",
+      "1004": "0.64",
+      "1005": "77.43",
+      "1008": "376"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Couscous, cooked",
+    "fdc_id": "169700",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "3.79",
+      "1004": "0.16",
+      "1005": "23.22",
+      "1008": "112"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Millet, raw",
+    "fdc_id": "169702",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "11.02",
+      "1004": "4.22",
+      "1005": "72.85",
+      "1008": "378"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",
+    "fdc_id": "169703",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "7.54",
+      "1004": "3.2",
+      "1005": "76.25",
+      "1008": "367"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)",
+    "fdc_id": "169704",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "2.74",
+      "1004": "0.97",
+      "1005": "25.58",
+      "1008": "123"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Rice, white, long-grain, regular, raw, unenriched",
+    "fdc_id": "169756",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "7.13",
+      "1004": "0.66",
+      "1005": "79.95",
+      "1008": "365"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Rice, white, long-grain, regular, unenriched, cooked without salt",
+    "fdc_id": "169757",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "2.69",
+      "1004": "0.28",
+      "1005": "28.17",
+      "1008": "130"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Peaches, yellow, raw",
+    "fdc_id": "169928",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "0.91",
+      "1004": "0.25",
+      "1005": "9.54",
+      "1008": "39"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Cabbage, raw",
+    "fdc_id": "169975",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "1.28",
+      "1004": "0.1",
+      "1005": "5.8",
+      "1008": "25"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Cauliflower, raw",
+    "fdc_id": "169986",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "1.92",
+      "1004": "0.28",
+      "1005": "4.97",
+      "1008": "25"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Celery, raw",
+    "fdc_id": "169988",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "0.69",
+      "1004": "0.17",
+      "1005": "2.97",
+      "1008": "14"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Onions, raw",
+    "fdc_id": "170000",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "1.1",
+      "1004": "0.1",
+      "1005": "9.34",
+      "1008": "40"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Potatoes, flesh and skin, raw",
+    "fdc_id": "170026",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "2.05",
+      "1004": "0.09",
+      "1005": "17.49",
+      "1008": "77"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Potatoes, baked, flesh and skin, without salt",
+    "fdc_id": "170093",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "2.5",
+      "1004": "0.13",
+      "1005": "21.15",
+      "1008": "93"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Peppers, sweet, red, raw",
+    "fdc_id": "170108",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "0.99",
+      "1004": "0.3",
+      "1005": "6.03",
+      "1008": "26"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Nuts, cashew nuts, raw",
+    "fdc_id": "170162",
+    "food_category_id": "12",
+    "nutrients": {
+      "1003": "18.22",
+      "1004": "43.85",
+      "1005": "30.19",
+      "1008": "553"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Nuts, walnuts, english",
+    "fdc_id": "170187",
+    "food_category_id": "12",
+    "nutrients": {
+      "1003": "15.23",
+      "1004": "65.21",
+      "1005": "13.71",
+      "1008": "654"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Barley, pearled, raw",
+    "fdc_id": "170284",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "9.91",
+      "1004": "1.16",
+      "1005": "77.72",
+      "1008": "352"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Barley, pearled, cooked",
+    "fdc_id": "170285",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "2.26",
+      "1004": "0.44",
+      "1005": "28.22",
+      "1008": "123"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Bulgur, cooked",
+    "fdc_id": "170287",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "3.08",
+      "1004": "0.24",
+      "1005": "18.58",
+      "1008": "83"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Broccoli, raw",
+    "fdc_id": "170379",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "2.82",
+      "1004": "0.37",
+      "1005": "6.64",
+      "1008": "34"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Carrots, raw",
+    "fdc_id": "170393",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "0.93",
+      "1004": "0.24",
+      "1005": "9.58",
+      "1008": "41"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Peas, green, raw",
+    "fdc_id": "170419",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "5.42",
+      "1004": "0.4",
+      "1005": "14.45",
+      "1008": "81"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Peas, green, cooked, boiled, drained, without salt",
+    "fdc_id": "170420",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "5.36",
+      "1004": "0.22",
+      "1005": "15.63",
+      "1008": "84"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Peppers, sweet, green, raw",
+    "fdc_id": "170427",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "0.86",
+      "1004": "0.17",
+      "1005": "4.64",
+      "1008": "20"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Potatoes, boiled, cooked without skin, flesh, without salt",
+    "fdc_id": "170440",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "1.71",
+      "1004": "0.1",
+      "1005": "20.01",
+      "1008": "86"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Tomatoes, red, ripe, raw, year round average",
+    "fdc_id": "170457",
+    "food_category_id": "11",
+    "nutrients": {
+      "1003": "0.88",
+      "1004": "0.2",
+      "1005": "3.89",
+      "1008": "18"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Seeds, chia seeds, dried",
+    "fdc_id": "170554",
+    "food_category_id": "12",
+    "nutrients": {
+      "1003": "16.54",
+      "1004": "30.74",
+      "1005": "42.12",
+      "1008": "486"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Seeds, pumpkin and squash seed kernels, dried",
+    "fdc_id": "170556",
+    "food_category_id": "12",
+    "nutrients": {
+      "1003": "30.23",
+      "1004": "49.05",
+      "1005": "10.71",
+      "1008": "559"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Seeds, sunflower seed kernels, dried",
+    "fdc_id": "170562",
+    "food_category_id": "12",
+    "nutrients": {
+      "1003": "20.78",
+      "1004": "51.46",
+      "1005": "20",
+      "1008": "584"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Nuts, almonds",
+    "fdc_id": "170567",
+    "food_category_id": "12",
+    "nutrients": {
+      "1003": "21.15",
+      "1004": "49.93",
+      "1005": "21.55",
+      "1008": "579"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Nuts, hazelnuts or filberts",
+    "fdc_id": "170581",
+    "food_category_id": "12",
+    "nutrients": {
+      "1003": "14.95",
+      "1004": "60.75",
+      "1005": "16.7",
+      "1008": "628"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Buckwheat groats, roasted, dry",
+    "fdc_id": "170685",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "11.73",
+      "1004": "2.71",
+      "1005": "74.95",
+      "1008": "346"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Buckwheat groats, roasted, cooked",
+    "fdc_id": "170686",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "3.38",
+      "1004": "0.62",
+      "1005": "19.94",
+      "1008": "92"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Bulgur, dry",
+    "fdc_id": "170688",
+    "food_category_id": "20",
+    "nutrients": {
+      "1003": "12.29",
+      "1004": "1.33",
+      "1005": "75.87",
+      "1008": "342"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Cheese, mozzarella, whole milk",
+    "fdc_id": "170845",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "22.17",
+      "1004": "22.14",
+      "1005": "2.4",
+      "1008": "299"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Cheese, parmesan, hard",
+    "fdc_id": "170848",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "35.75",
+      "1004": "25",
+      "1005": "3.22",
+      "1008": "392"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Cheese, ricotta, whole milk",
+    "fdc_id": "170851",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "7.54",
+      "1004": "10.18",
+      "1005": "7.27",
+      "1008": "150"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Yogurt, plain, low fat",
+    "fdc_id": "170886",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "5.25",
+      "1004": "1.55",
+      "1005": "7.04",
+      "1008": "63"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Yogurt, plain, skim milk",
+    "fdc_id": "170887",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "5.73",
+      "1004": "0.18",
+      "1005": "7.68",
+      "1008": "56"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Oil, sunflower, linoleic, (approx. 65%)",
+    "fdc_id": "171025",
+    "food_category_id": "4",
+    "nutrients": {
+      "1003": "0",
+      "1004": "100",
+      "1005": "0",
+      "1008": "884"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Chicken, broilers or fryers, meat only, raw",
+    "fdc_id": "171052",
+    "food_category_id": "5",
+    "nutrients": {
+      "1003": "21.39",
+      "1004": "3.08",
+      "1005": "0",
+      "1008": "119"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Yogurt, plain, whole milk",
+    "fdc_id": "171284",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "3.47",
+      "1004": "3.25",
+      "1005": "4.66",
+      "1008": "61"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Egg, whole, raw, fresh",
+    "fdc_id": "171287",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "12.56",
+      "1004": "9.51",
+      "1005": "0.72",
+      "1008": "143"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Oil, olive, salad or cooking",
+    "fdc_id": "171413",
+    "food_category_id": "4",
+    "nutrients": {
+      "1003": "0",
+      "1004": "100",
+      "1005": "0",
+      "1008": "884"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+    "fdc_id": "171477",
+    "food_category_id": "5",
+    "nutrients": {
+      "1003": "31.02",
+      "1004": "3.57",
+      "1005": "0",
+      "1008": "165"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Chicken, broilers or fryers, breast, meat only, cooked, stewed",
+    "fdc_id": "171478",
+    "food_category_id": "5",
+    "nutrients": {
+      "1003": "28.98",
+      "1004": "3.03",
+      "1005": "0",
+      "1008": "151"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+    "fdc_id": "171688",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "0.26",
+      "1004": "0.17",
+      "1005": "13.81",
+      "1008": "52"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Avocados, raw, all commercial varieties",
+    "fdc_id": "171705",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "2",
+      "1004": "14.66",
+      "1005": "8.53",
+      "1008": "160"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Blueberries, raw",
+    "fdc_id": "171711",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "0.74",
+      "1004": "0.33",
+      "1005": "14.49",
+      "1008": "57"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Beef, ground, 95% lean meat / 5% fat, raw",
+    "fdc_id": "171790",
+    "food_category_id": "13",
+    "nutrients": {
+      "1003": "21.41",
+      "1004": "5",
+      "1005": "0",
+      "1008": "137"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Fish, cod, Atlantic, raw",
+    "fdc_id": "171955",
+    "food_category_id": "15",
+    "nutrients": {
+      "1003": "17.81",
+      "1004": "0.67",
+      "1005": "0",
+      "1008": "82"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Fish, cod, Atlantic, cooked, dry heat",
+    "fdc_id": "171956",
+    "food_category_id": "15",
+    "nutrients": {
+      "1003": "22.83",
+      "1004": "0.86",
+      "1005": "0",
+      "1008": "105"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Fish, tuna, light, canned in water, without salt, drained solids",
+    "fdc_id": "171986",
+    "food_category_id": "15",
+    "nutrients": {
+      "1003": "25.51",
+      "1004": "0.82",
+      "1005": "0",
+      "1008": "116"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Cheese, cottage, lowfat, 2% milkfat",
+    "fdc_id": "172182",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "10.45",
+      "1004": "2.27",
+      "1005": "4.76",
+      "1008": "81"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Egg, whole, cooked, omelet",
+    "fdc_id": "172185",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "10.57",
+      "1004": "11.66",
+      "1005": "0.64",
+      "1008": "154"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Milk, reduced fat, fluid, 2% milkfat, without added vitamin A and vitamin D",
+    "fdc_id": "172205",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "3.3",
+      "1004": "1.98",
+      "1005": "4.8",
+      "1008": "50"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D",
+    "fdc_id": "172217",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "3.15",
+      "1004": "3.27",
+      "1005": "4.78",
+      "1008": "61"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Lentils, raw",
+    "fdc_id": "172420",
+    "food_category_id": "16",
+    "nutrients": {
+      "1003": "24.63",
+      "1004": "1.06",
+      "1005": "63.35",
+      "1008": "352"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Lentils, mature seeds, cooked, boiled, without salt",
+    "fdc_id": "172421",
+    "food_category_id": "16",
+    "nutrients": {
+      "1003": "9.02",
+      "1004": "0.38",
+      "1005": "20.13",
+      "1008": "116"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Bread, rye",
+    "fdc_id": "172684",
+    "food_category_id": "18",
+    "nutrients": {
+      "1003": "8.5",
+      "1004": "3.3",
+      "1005": "48.3",
+      "1008": "259"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Bread, whole-wheat, commercially prepared",
+    "fdc_id": "172688",
+    "food_category_id": "18",
+    "nutrients": {
+      "1003": "12.45",
+      "1004": "3.5",
+      "1005": "42.71",
+      "1008": "252"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Butter, salted",
+    "fdc_id": "173410",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "0.85",
+      "1004": "81.11",
+      "1005": "0.06",
+      "1008": "717"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+    "fdc_id": "173414",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "22.87",
+      "1004": "33.31",
+      "1005": "3.37",
+      "1008": "403"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Cheese, cottage, lowfat, 1% milkfat",
+    "fdc_id": "173417",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "12.39",
+      "1004": "1.02",
+      "1005": "2.72",
+      "1008": "72"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Cheese, feta",
+    "fdc_id": "173420",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "14.21",
+      "1004": "21.49",
+      "1005": "3.88",
+      "1008": "265"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Egg, whole, cooked, fried",
+    "fdc_id": "173423",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "13.61",
+      "1004": "14.84",
+      "1005": "0.83",
+      "1008": "196"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Egg, whole, cooked, hard-boiled",
+    "fdc_id": "173424",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "12.58",
+      "1004": "10.61",
+      "1005": "1.12",
+      "1008": "155"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Butter, without salt",
+    "fdc_id": "173430",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "0.85",
+      "1004": "81.11",
+      "1005": "0.06",
+      "1008": "717"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Milk, nonfat, fluid, without added vitamin A and vitamin D (fat free or skim)",
+    "fdc_id": "173432",
+    "food_category_id": "1",
+    "nutrients": {
+      "1003": "3.37",
+      "1004": "0.18",
+      "1005": "4.86",
+      "1008": "35"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Chicken, broilers or fryers, dark meat, drumstick, meat only, raw",
+    "fdc_id": "173614",
+    "food_category_id": "5",
+    "nutrients": {
+      "1003": "19.41",
+      "1004": "3.71",
+      "1005": "0",
+      "1008": "116"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Chicken, broilers or fryers, dark meat, thigh, meat only, raw",
+    "fdc_id": "173627",
+    "food_category_id": "5",
+    "nutrients": {
+      "1003": "19.66",
+      "1004": "4.12",
+      "1005": "0",
+      "1008": "121"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Fish, trout, rainbow, farmed, raw",
+    "fdc_id": "173717",
+    "food_category_id": "15",
+    "nutrients": {
+      "1003": "19.94",
+      "1004": "6.18",
+      "1005": "0",
+      "1008": "141"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Fish, trout, rainbow, farmed, cooked, dry heat",
+    "fdc_id": "173718",
+    "food_category_id": "15",
+    "nutrients": {
+      "1003": "23.8",
+      "1004": "7.38",
+      "1005": "0",
+      "1008": "168"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Fish, pollock, Alaska, raw",
+    "fdc_id": "173725",
+    "food_category_id": "15",
+    "nutrients": {
+      "1003": "17.17",
+      "1004": "0.82",
+      "1005": "0",
+      "1008": "76"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Fish, pollock, Alaska, cooked",
+    "fdc_id": "173726",
+    "food_category_id": "15",
+    "nutrients": {
+      "1003": "19.42",
+      "1004": "0.9946",
+      "1005": "0",
+      "1008": "86.6164"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Beans, kidney, red, mature seeds, raw",
+    "fdc_id": "173744",
+    "food_category_id": "16",
+    "nutrients": {
+      "1003": "22.53",
+      "1004": "1.06",
+      "1005": "61.29",
+      "1008": "337"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
+    "fdc_id": "173756",
+    "food_category_id": "16",
+    "nutrients": {
+      "1003": "20.47",
+      "1004": "6.04",
+      "1005": "62.95",
+      "1008": "378"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+    "fdc_id": "173757",
+    "food_category_id": "16",
+    "nutrients": {
+      "1003": "8.86",
+      "1004": "2.59",
+      "1005": "27.42",
+      "1008": "164"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Cereals, oats, regular and quick, not fortified, dry",
+    "fdc_id": "173904",
+    "food_category_id": "8",
+    "nutrients": {
+      "1003": "13.15",
+      "1004": "6.52",
+      "1005": "67.7",
+      "1008": "379"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt",
+    "fdc_id": "173905",
+    "food_category_id": "8",
+    "nutrients": {
+      "1003": "2.54",
+      "1004": "1.52",
+      "1005": "12",
+      "1008": "71"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Bananas, raw",
+    "fdc_id": "173944",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "1.09",
+      "1004": "0.33",
+      "1005": "22.84",
+      "1008": "89"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "fdc_id": "174030",
+    "food_category_id": "13",
+    "nutrients": {
+      "1003": "20",
+      "1004": "10",
+      "1005": "0",
+      "1008": "176"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Lentils, pink or red, raw",
+    "fdc_id": "174284",
+    "food_category_id": "16",
+    "nutrients": {
+      "1003": "23.91",
+      "1004": "2.17",
+      "1005": "63.1",
+      "1008": "358"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Grapes, red or green (European type, such as Thompson seedless), raw",
+    "fdc_id": "174683",
+    "food_category_id": "9",
+    "nutrients": {
+      "1003": "0.72",
+      "1004": "0.16",
+      "1005": "18.1",
+      "1008": "69"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+    "fdc_id": "174924",
+    "food_category_id": "18",
+    "nutrients": {
+      "1003": "8.85",
+      "1004": "3.33",
+      "1005": "49.42",
+      "1008": "266"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Fish, herring, Atlantic, raw",
+    "fdc_id": "175116",
+    "food_category_id": "15",
+    "nutrients": {
+      "1003": "17.96",
+      "1004": "9.04",
+      "1005": "0",
+      "1008": "158"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Fish, salmon, Atlantic, farmed, raw",
+    "fdc_id": "175167",
+    "food_category_id": "15",
+    "nutrients": {
+      "1003": "20.42",
+      "1004": "13.42",
+      "1005": "0",
+      "1008": "208"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+    "fdc_id": "175168",
+    "food_category_id": "15",
+    "nutrients": {
+      "1003": "22.1",
+      "1004": "12.35",
+      "1005": "0",
+      "1008": "206"
+    },
+    "publication_date": "2019-04-01"
+  },
+  {
+    "data_type": "sr_legacy_food",
+    "description": "Beans, kidney, red, mature seeds, cooked, boiled, without salt",
+    "fdc_id": "175194",
+    "food_category_id": "16",
+    "nutrients": {
+      "1003": "8.67",
+      "1004": "0.5",
+      "1005": "22.8",
+      "1008": "127"
+    },
+    "publication_date": "2019-04-01"
+  }
+]
