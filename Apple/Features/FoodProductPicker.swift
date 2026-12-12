@@ -197,7 +197,7 @@ struct FoodProductPicker: View {
           await model.search(
             preferRussian: locale.identifier.hasPrefix("ru"), online: searchOnline,
             personal: personal)
-        } catch { error = error.localizedDescription }
+        } catch { self.error = error.localizedDescription }
         if !Task.isCancelled, FoodBarcode.normalized(model.query) != nil, model.results.count == 1 {
           selected = model.results.first
           amount = "100"

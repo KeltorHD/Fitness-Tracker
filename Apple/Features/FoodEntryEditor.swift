@@ -68,6 +68,7 @@ struct FoodEntryEditor: View {
         }
         Section {
           PhotosPicker(selection: $selection, matching: .images, photoLibrary: .shared()) {
+            [locale] in
             Label(L10n.text("Выбрать фото еды", locale: locale), systemImage: "photo")
           }.disabled(model.isLoadingPhoto || isTransferringPhoto).accessibilityIdentifier(
             "pickMealPhoto")
