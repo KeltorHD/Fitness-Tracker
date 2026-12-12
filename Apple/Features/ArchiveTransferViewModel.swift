@@ -27,6 +27,7 @@ struct ArchiveImportPreview {
   var showingImporter = false
   var showingExporter = false
   var format = ArchiveExportFormat.fitLife
+  var content = ArchiveExportContent.all
   private(set) var workout: Workout?
   private(set) var request: ArchiveReadRequest?
   private(set) var commitRequestID: UUID?
@@ -39,6 +40,14 @@ struct ArchiveImportPreview {
   private var exported = false
   var notice: String? {
     if let result = importResult {
+      if result.nutrition.addedRecords > 0 {
+        return L10n.format(
+          "Добавлено: тренировок %@, планов %@, записей веса %@, элементов питания %@. Пропущено: %@.",
+          String(result.addedWorkouts), String(result.addedTemplates),
+          String(result.addedBodyWeights),
+          String(result.nutrition.addedRecords),
+          String(result.skippedExisting + result.skippedUnfinished))
+      }
       return L10n.format(
         "Добавлено тренировок: %@, планов: %@, записей веса: %@. Пропущено: %@.",
         String(result.addedWorkouts),
@@ -52,28 +61,38 @@ struct ArchiveImportPreview {
   @ObservationIgnored private let plan: (WorkoutArchive) throws -> ArchiveImportSummary
   @ObservationIgnored private let commit: (WorkoutArchive) throws -> ArchiveImportSummary
   @ObservationIgnored private var pendingOpenURL: URL?
+  @ObservationIgnored private let workspace: () -> UUID
+  private var requestWorkspaceID: UUID?
 
   init(
     files: any ArchiveFileHandling,
     snapshot: @escaping () throws -> WorkoutArchive,
     plan: @escaping (WorkoutArchive) throws -> ArchiveImportSummary,
-    commit: @escaping (WorkoutArchive) throws -> ArchiveImportSummary
+    commit: @escaping (WorkoutArchive) throws -> ArchiveImportSummary,
+    workspace: (() -> UUID)? = nil
   ) {
     self.files = files
     self.snapshot = snapshot
     self.plan = plan
     self.commit = commit
+    let initialWorkspaceID = UUID()
+    self.workspace = workspace ?? { initialWorkspaceID }
   }
 
-  func present(workout: Workout? = nil, format: ArchiveExportFormat = .fitLife) {
+  func present(
+    workout: Workout? = nil, format: ArchiveExportFormat = .fitLife,
+    content: ArchiveExportContent = .all
+  ) {
     guard !isSaving else { return }
     cancelReading()
     self.workout = workout
     self.format = format
+    self.content = content
     importResult = nil
     exported = false
     errorMessage = nil
     isPresented = true
+    requestWorkspaceID = workspace()
   }
 
   func openFile(_ url: URL) {
@@ -103,6 +122,7 @@ struct ArchiveImportPreview {
     exported = false
     errorMessage = nil
     request = ArchiveReadRequest(url: url)
+    requestWorkspaceID = workspace()
     isLoading = true
   }
 
@@ -131,6 +151,7 @@ struct ArchiveImportPreview {
       let archive = try await files.read(request.url)
       try Task.checkCancellation()
       guard self.request?.id == request.id else { return }
+      guard requestWorkspaceID == workspace() else { throw ArchiveFileError.workspaceChanged }
       let summary = try plan(archive)
       preview = ArchiveImportPreview(
         archive: archive, fileName: request.url.lastPathComponent, summary: summary)
@@ -163,6 +184,7 @@ struct ArchiveImportPreview {
     await Task.yield()
     guard !Task.isCancelled, commitRequestID == requestID else { return }
     do {
+      guard requestWorkspaceID == workspace() else { throw ArchiveFileError.workspaceChanged }
       let result = try commit(preview.archive)
       self.preview = nil
       request = nil
@@ -180,7 +202,20 @@ struct ArchiveImportPreview {
     importResult = nil
     exported = false
     do {
-      let archive = try workout.map { WorkoutArchive(workouts: [$0], templates: []) } ?? snapshot()
+      let original = try workout.map { WorkoutArchive(workouts: [$0], templates: []) } ?? snapshot()
+      let archive: WorkoutArchive
+      if workout != nil || content == .all {
+        archive = original
+      } else if content == .nutrition {
+        guard let nutrition = original.nutrition else { throw ArchiveFileError.unreadable }
+        archive = WorkoutArchive(
+          workouts: [], templates: [], exportedAt: original.exportedAt,
+          nutrition: nutrition)
+      } else {
+        archive = WorkoutArchive(
+          workouts: original.workouts, templates: original.templates,
+          bodyWeights: original.bodyWeights, exportedAt: original.exportedAt)
+      }
       try WorkoutArchiveCodec.validate(archive)
       exportDocument = ArchiveDocument(archive: archive, files: files, format: format)
       showingExporter = true

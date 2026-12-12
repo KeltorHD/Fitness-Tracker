@@ -6,7 +6,7 @@
 
 ## Контракты FitLife
 
-- Архив: `.fitlife` / `.json`, `format: com.fitlife.archive`, строго версия **4**, MIME `application/vnd.fitlife+json`. Обязательны `format`, `version`, `exportedAt`, `workouts`, `templates`, `bodyWeights`. Прежние продуктовые форматы, версии 1–3 и одиночный Workout JSON без оболочки отклоняются.
+- Архив: `.fitlife` / `.json`, `format: com.fitlife.archive`, строго версия **4**, MIME `application/vnd.fitlife+json`. Обязательны `format`, `version`, `exportedAt`, `workouts`, `templates`, `bodyWeights`; необязательный раздел `nutrition` добавляет полный дневник питания ([контракт](NUTRITION_ARCHIVE.md)). Прежние продуктовые форматы, версии 1–3 и одиночный Workout JSON без оболочки отклоняются.
 - Ссылки приложения: только `fitlife://`. OAuth использует отдельный HTTPS callback либо явно настроенную reverse-DNS схему Personal Team.
 - Xcode: только `FITLIFE_*`, без aliases прежних переменных. Значения по умолчанию: `com.example.fitlife`, `group.$(FITLIFE_BUNDLE_ID)`, `iCloud.$(FITLIFE_BUNDLE_ID)`.
 - Локальная конфигурация SwiftData: `Workouts`; пульс: `FitLife/HeartRate`; Watch archive: `FitLife-watch.json`; HealthKit sync prefix: `FitLife.`; widget kind: `FitLife.Weekly`. Общие значения находятся в `Apple/Shared/AppIdentifiers.swift`.

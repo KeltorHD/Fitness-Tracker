@@ -1,21 +1,6 @@
 import FitLifeCore
 import Foundation
 
-protocol ArchiveFileHandling: Sendable {
-  func read(_ url: URL) async throws -> WorkoutArchive
-  func encode(_ archive: WorkoutArchive) async throws -> Data
-}
-
-enum ArchiveFileError: Error, LocalizedError {
-  case unsupportedFile, unreadable
-  var errorDescription: String? {
-    switch self {
-    case .unsupportedFile: "Выберите файл .fitlife, .json или .csv."
-    case .unreadable: "Не удалось прочитать файл. Проверьте, что он доступен на устройстве."
-    }
-  }
-}
-
 /// The actor owns coordinated file access and decoding; only value types reach MainActor.
 actor ArchiveFileService: ArchiveFileHandling {
   func read(_ url: URL) async throws -> WorkoutArchive {

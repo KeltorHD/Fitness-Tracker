@@ -31,6 +31,74 @@ private struct ArchiveFileStub: ArchiveFileHandling {
 }
 
 @MainActor final class ArchiveTransferTests: XCTestCase {
+  func testNutritionArchiveRestoresSwiftDataAndPreservesCurrentGoalAndHistoricalRecords() throws {
+    let repository = try SwiftDataWorkoutRepository(inMemory: true)
+    let date = Date(timeIntervalSince1970: 1_700_000_000.125)
+    let personal = SavedFoodProduct(
+      product: FoodProduct(
+        name: "Тест", per100Units: Nutrients(calories: 100),
+        servings: [FoodServing(kind: .piece, amount: 50)]))
+    let recipe = FoodRecipe(
+      name: "Рецепт", ingredients: [FoodPortion(product: personal.product)],
+      yieldGrams: 400, servingCount: 2)
+    let food = FoodEntry(
+      date: date, title: "Еда", portions: [FoodPortion(product: try recipe.product())],
+      photo: Data([255, 216, 255, 0]))
+    let plan = SupplementPlan(
+      prototype: SupplementEntry(date: date, kind: .creatine, amount: 3), startDate: date,
+      timeZoneID: "UTC")
+    let snapshot = NutritionSnapshot(
+      entries: [food], water: [WaterEntry(date: date, milliliters: 250)],
+      supplements: [plan.intake(scheduledFor: date, takenAt: date)], plans: [plan],
+      profile: NutritionProfile(goal: NutritionGoal(calories: 2200), favorites: [personal.product]),
+      products: [personal], recipes: [recipe])
+    let archive = WorkoutArchive(workouts: [], templates: [], nutrition: snapshot)
+    var changed = food
+    changed.note = "Записано на устройстве"
+    try repository.saveFoodEntry(changed)
+    try repository.saveNutritionGoal(NutritionGoal(calories: 1800))
+    let result = try repository.importArchive(archive)
+    XCTAssertTrue(result.hasChanges)
+    XCTAssertEqual(try repository.foodEntries(), [changed])
+    XCTAssertEqual(try repository.foodRecipes(), [recipe])
+    XCTAssertEqual(try repository.savedFoodProducts(), [personal])
+    XCTAssertEqual(try repository.waterEntries(), snapshot.water)
+    XCTAssertEqual(try repository.supplementPlans(), [plan])
+    XCTAssertEqual(try repository.supplementEntries(), snapshot.supplements)
+    XCTAssertEqual(try repository.favoriteFoodProducts(), [personal.product])
+    XCTAssertEqual(try repository.nutritionGoal()?.calories, 1800)
+    XCTAssertFalse(try repository.importArchive(archive).hasChanges)
+    var invalid = snapshot
+    invalid.entries[0].portions[0].amount = 0
+    XCTAssertThrowsError(
+      try repository.importArchive(
+        WorkoutArchive(workouts: [Workout(name: "Тест")], templates: [], nutrition: invalid)))
+    XCTAssertTrue(try repository.workouts().isEmpty)
+    XCTAssertEqual(try repository.foodEntries(), [changed])
+  }
+
+  func testArchiveFileServicePreservesNutritionPhotosAndServingMetadata() async throws {
+    let date = Date(timeIntervalSince1970: 1_700_000_000.125)
+    let food = FoodEntry(
+      date: date, title: "Еда",
+      portions: [
+        FoodPortion(
+          product: FoodProduct(
+            name: "Тест", per100Units: Nutrients(calories: 100),
+            servings: [FoodServing(kind: .piece, amount: 50)]), amount: 100, servingKind: .piece)
+      ], photo: Data([255, 216, 255, 0]))
+    let archive = WorkoutArchive(
+      workouts: [], templates: [], exportedAt: date, nutrition: NutritionSnapshot(entries: [food]))
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+      .appendingPathExtension("fitlife")
+    addTeardownBlock { try FileManager.default.removeItem(at: url) }
+    let files = ArchiveFileService()
+    let data = try await files.encode(archive)
+    try data.write(to: url)
+    let restored = try await files.read(url)
+    XCTAssertEqual(restored, archive)
+  }
+
   func testNavigationDismissalDiscardsLateArchivePreviewAndFilePickerState() async throws {
     let repository = MemoryWorkoutRepository()
     let archive = makeArchive()

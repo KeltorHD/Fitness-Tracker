@@ -11,10 +11,11 @@ public struct WorkoutArchive: Codable, Equatable, Sendable {
   public let workouts: [Workout]
   public let templates: [WorkoutTemplate]
   public let bodyWeights: [BodyWeightEntry]
+  public let nutrition: NutritionSnapshot?
 
   public init(
     workouts: [Workout], templates: [WorkoutTemplate], bodyWeights: [BodyWeightEntry] = [],
-    exportedAt: Date = Date()
+    exportedAt: Date = Date(), nutrition: NutritionSnapshot? = nil
   ) {
     format = Self.formatIdentifier
     version = Self.currentVersion
@@ -22,12 +23,14 @@ public struct WorkoutArchive: Codable, Equatable, Sendable {
     self.workouts = workouts
     self.templates = templates
     self.bodyWeights = bodyWeights
+    self.nutrition = nutrition
   }
 
 }
 
 public enum WorkoutArchiveError: Error, Equatable, LocalizedError, Sendable {
-  case invalidFile, unsupportedVersion, tooLarge, tooManyRecords, duplicateID
+  case invalidFile, unsupportedVersion, tooLarge, tooManyRecords, tooManyNutritionRecords,
+    duplicateID
 
   public var errorDescription: String? {
     switch self {
@@ -37,6 +40,8 @@ public enum WorkoutArchiveError: Error, Equatable, LocalizedError, Sendable {
     case .tooLarge: "Файл превышает допустимый размер 30 МБ."
     case .tooManyRecords:
       "В одном файле допускается до 10 000 тренировок, 1 000 планов и 10 000 записей веса."
+    case .tooManyNutritionRecords:
+      "В файле слишком много записей питания или элементов личной библиотеки."
     case .duplicateID: "В файле обнаружены повторяющиеся записи. Импорт не выполнен."
     }
   }
@@ -102,6 +107,7 @@ public enum WorkoutArchiveCodec {
     for workout in archive.workouts { try Validation.workout(workout) }
     for template in archive.templates { try Validation.template(template) }
     for entry in archive.bodyWeights { try Validation.bodyWeightEntry(entry) }
+    try archive.nutrition?.validateArchive()
   }
 }
 
@@ -111,7 +117,10 @@ public struct ArchiveImportSummary: Equatable, Sendable {
   public let addedBodyWeights: Int
   public let skippedExisting: Int
   public let skippedUnfinished: Int
-  public var hasChanges: Bool { addedWorkouts + addedTemplates + addedBodyWeights > 0 }
+  public let nutrition: NutritionArchiveImportSummary
+  public var hasChanges: Bool {
+    addedWorkouts + addedTemplates + addedBodyWeights + nutrition.addedRecords > 0
+  }
 }
 
 /// Additive merge: existing IDs are never overwritten and at most one unfinished session is restored.
@@ -119,13 +128,17 @@ public struct ArchiveImportPlan: Sendable {
   public let workouts: [Workout]
   public let templates: [WorkoutTemplate]
   public let bodyWeights: [BodyWeightEntry]
+  public let nutrition: NutritionArchiveImportPlan
   public let summary: ArchiveImportSummary
 
   public init(
     archive: WorkoutArchive, existingWorkouts: [Workout], existingTemplates: [WorkoutTemplate],
-    existingBodyWeights: [BodyWeightEntry] = []
+    existingBodyWeights: [BodyWeightEntry] = [],
+    existingNutrition: NutritionSnapshot = NutritionSnapshot()
   ) throws {
     try WorkoutArchiveCodec.validate(archive)
+    nutrition = try NutritionArchiveImportPlan(
+      snapshot: archive.nutrition ?? NutritionSnapshot(), existing: existingNutrition)
     let workoutIDs = Set(existingWorkouts.map(\.id))
     let templateIDs = Set(existingTemplates.map(\.id))
     let bodyWeightIDs = Set(existingBodyWeights.map(\.id))
@@ -159,6 +172,8 @@ public struct ArchiveImportPlan: Sendable {
     summary = ArchiveImportSummary(
       addedWorkouts: workouts.count, addedTemplates: templates.count,
       addedBodyWeights: bodyWeights.count,
-      skippedExisting: skippedExisting, skippedUnfinished: skippedUnfinished)
+      skippedExisting: skippedExisting + nutrition.summary.skippedExisting,
+      skippedUnfinished: skippedUnfinished,
+      nutrition: nutrition.summary)
   }
 }

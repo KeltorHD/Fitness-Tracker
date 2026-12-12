@@ -7,6 +7,7 @@ import Foundation
   public var onTrainingChange: (@MainActor () -> Void)?
   public var personalWritesSuspended = false
   public var isDemoMode: Bool { demo != nil }
+  public var nutritionRepository: (any NutritionRepository)? { current as? any NutritionRepository }
   private var current: any WorkoutRepository { demo ?? personal }
   public init(personal: any WorkoutRepository) { self.personal = personal }
 
@@ -84,6 +85,9 @@ import Foundation
   }
   public func importArchive(_ archive: WorkoutArchive) throws -> ArchiveImportSummary {
     try allowWrite()
+    if archive.nutrition != nil && nutritionRepository == nil {
+      throw TrainingSyncError.unsupportedStore
+    }
     let result = try current.importArchive(archive)
     if result.hasChanges { notifyChange() }
     return result

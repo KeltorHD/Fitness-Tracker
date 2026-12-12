@@ -56,6 +56,7 @@ private enum NutritionDeletion {
 }
 
 struct NutritionDiaryView: View {
+  @Environment(AppStore.self) private var store
   @Environment(\.locale) private var locale
   @Environment(\.calendar) private var calendar
   @Environment(\.scenePhase) private var phase
@@ -88,6 +89,13 @@ struct NutritionDiaryView: View {
           Label(L10n.text("Мои продукты и рецепты", locale: locale), systemImage: "books.vertical")
         }
         .accessibilityIdentifier("personalFoodLibrary").cardListRow()
+        Button {
+          store.archiveTransfer.present(content: .nutrition)
+        } label: {
+          Label(
+            L10n.text("Импорт и экспорт питания", locale: locale),
+            systemImage: "square.and.arrow.up.on.square")
+        }.accessibilityIdentifier("nutritionArchiveTransfer").cardListRow()
         NutritionDiaryInsightsView(day: model.day, date: date, goal: model.goal).cardListRow()
         HStack {
           NavigationLink {
@@ -397,11 +405,12 @@ struct FoodProductSource: View {
   @Environment(\.locale) private var locale
   let product: FoodProduct
   var body: some View {
+    if product.id.hasPrefix("recipe:") {
+      Text(L10n.text("Рецепт", locale: locale)).font(.caption).foregroundStyle(.secondary)
+    } else if product.id.hasPrefix("personal:") {
+      Text(L10n.text("Свой продукт", locale: locale)).font(.caption).foregroundStyle(.secondary)
+    }
     if let url = product.sourceURL, url.scheme == "https", url.user == nil, url.password == nil {
-      if product.id.hasPrefix("personal:") {
-        Text(L10n.text("Изменено вручную", locale: locale)).font(.caption).foregroundStyle(
-          .secondary)
-      }
       if url.host == "perek.us" {
         Link(L10n.text("Данные: perek.us", locale: locale), destination: url).font(.caption)
       } else if url.host == "world.openfoodfacts.org" {

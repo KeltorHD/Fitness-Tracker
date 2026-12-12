@@ -107,7 +107,7 @@ public struct FoodCatalog: Sendable {
     }.prefix(limit).map { product($0.record) }
   }
 
-  private static func normalized(_ value: String) -> String {
+  static func normalized(_ value: String) -> String {
     value.folding(
       options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "ru_RU")
     )

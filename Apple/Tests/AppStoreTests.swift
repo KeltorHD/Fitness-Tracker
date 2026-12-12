@@ -64,6 +64,36 @@ import XCTest
 }
 
 @MainActor final class AppStoreTests: XCTestCase {
+  func testDemoNutritionImportAndExportShareWorkspaceWithoutChangingPersonalData() async throws {
+    let repository = MemoryWorkoutRepository()
+    let date = Date(timeIntervalSince1970: 1_700_000_000.125)
+    let personal = WaterEntry(date: date, milliliters: 500)
+    try repository.saveWaterEntry(personal)
+    let store = AppStore(
+      repository: repository, health: RecordingHealthExporter(), platformServicesEnabled: false)
+    await store.loadDemoData(at: date)
+    XCTAssertTrue(store.isDemoMode)
+    let demo = WaterEntry(date: date, milliliters: 250)
+    let archive = WorkoutArchive(
+      workouts: [], templates: [], exportedAt: date, nutrition: NutritionSnapshot(water: [demo]))
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+      .appendingPathExtension("fitlife")
+    addTeardownBlock { try FileManager.default.removeItem(at: url) }
+    try WorkoutArchiveCodec.encode(archive).write(to: url)
+    store.archiveTransfer.openFile(url)
+    await store.archiveTransfer.load(try XCTUnwrap(store.archiveTransfer.request))
+    store.archiveTransfer.requestImport()
+    await store.archiveTransfer.confirmImport()
+    XCTAssertEqual(store.nutrition?.water, [demo])
+    XCTAssertEqual(try repository.waterEntries(), [personal])
+    store.archiveTransfer.present(content: .nutrition)
+    store.archiveTransfer.prepareExport()
+    XCTAssertEqual(store.archiveTransfer.exportDocument?.archive.nutrition?.water, [demo])
+    store.archiveTransfer.dismissForNavigation()
+    await store.leaveDemoMode()
+    XCTAssertEqual(store.nutrition?.water, [personal])
+  }
+
   func testBottomNavigationDismissalKeepsTheActiveWorkoutWorkspaceAndInputDrafts() throws {
     let repository = MemoryWorkoutRepository()
     let row = WorkoutExercise(

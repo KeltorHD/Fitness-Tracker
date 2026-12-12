@@ -21,7 +21,7 @@ public struct NutritionProfile: Codable, Equatable, Sendable {
   }
 }
 
-public struct NutritionSnapshot: Sendable {
+public struct NutritionSnapshot: Codable, Equatable, Sendable {
   public var entries: [FoodEntry]
   public var water: [WaterEntry]
   public var supplements: [SupplementEntry]

@@ -2364,6 +2364,23 @@
         }
       }
     },
+    "В файле слишком много записей питания или элементов личной библиотеки.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В файле слишком много записей питания или элементов личной библиотеки."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file contains too many nutrition records or personal library items."
+          }
+        }
+      }
+    },
     "В шаблоне нет упражнений.": {
       "extractionState": "manual",
       "localizations": {
@@ -4965,6 +4982,23 @@
         }
       }
     },
+    "Данные для экспорта": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данные для экспорта"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data to export"
+          }
+        }
+      }
+    },
     "Данные и доступ": {
       "extractionState": "manual",
       "localizations": {
@@ -6457,6 +6491,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Workouts added: %@, templates: %@. Skipped: %@."
+          }
+        }
+      }
+    },
+    "Добавлено: тренировок %@, планов %@, записей веса %@, элементов питания %@. Пропущено: %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавлено: тренировок %@, планов %@, записей веса %@, элементов питания %@. Пропущено: %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added: %@ workouts, %@ plans, %@ weigh-ins, %@ nutrition items. Skipped: %@."
           }
         }
       }
@@ -8599,6 +8650,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Import and export"
+          }
+        }
+      }
+    },
+    "Импорт и экспорт питания": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импорт и экспорт питания"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import and export nutrition"
           }
         }
       }
@@ -14043,6 +14111,57 @@
         }
       }
     },
+    "Новых записей воды": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новых записей воды"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New water entries"
+          }
+        }
+      }
+    },
+    "Новых записей еды": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новых записей еды"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New food entries"
+          }
+        }
+      }
+    },
+    "Новых избранных продуктов": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новых избранных продуктов"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New favorite foods"
+          }
+        }
+      }
+    },
     "Новых планов": {
       "extractionState": "manual",
       "localizations": {
@@ -14056,6 +14175,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "New templates"
+          }
+        }
+      }
+    },
+    "Новых приёмов добавок": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новых приёмов добавок"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New supplement intakes"
+          }
+        }
+      }
+    },
+    "Новых продуктов": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новых продуктов"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New foods"
+          }
+        }
+      }
+    },
+    "Новых расписаний добавок": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новых расписаний добавок"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New supplement schedules"
+          }
+        }
+      }
+    },
+    "Новых рецептов": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новых рецептов"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New recipes"
           }
         }
       }
@@ -16032,6 +16219,23 @@
         }
       }
     },
+    "Питание включает фотографии, воду, цели, избранное, продукты, рецепты и добавки. Размер файла — до 30 МБ.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Питание включает фотографии, воду, цели, избранное, продукты, рецепты и добавки. Размер файла — до 30 МБ."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutrition includes photos, water, goals, favorites, foods, recipes and supplements. Files can be up to 30 MB."
+          }
+        }
+      }
+    },
     "Питание за 7 дней": {
       "extractionState": "manual",
       "localizations": {
@@ -16946,6 +17150,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Search is unavailable. Check your connection or enter food manually."
+          }
+        }
+      }
+    },
+    "Поиск объединяет ваши продукты, рецепты и встроенный каталог без сети. Для дополнительных продуктов выберите «Искать в интернете».": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск объединяет ваши продукты, рецепты и встроенный каталог без сети. Для дополнительных продуктов выберите «Искать в интернете»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search your foods, recipes and the built-in catalog offline. For additional foods, choose Search online."
           }
         }
       }
@@ -18463,6 +18684,40 @@
         }
       }
     },
+    "Продукты и рецепты": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продукты и рецепты"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foods and recipes"
+          }
+        }
+      }
+    },
+    "Продукты и рецепты не найдены. Попробуйте другое название, поиск в интернете или ручной ввод.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продукты и рецепты не найдены. Попробуйте другое название, поиск в интернете или ручной ввод."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No foods or recipes found. Try another name, search online or enter a food manually."
+          }
+        }
+      }
+    },
     "Продукты с полными КБЖУ не найдены. Попробуйте другое название или ручной ввод.": {
       "extractionState": "manual",
       "localizations": {
@@ -18561,6 +18816,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Protein powder"
+          }
+        }
+      }
+    },
+    "Профиль изменился. Откройте файл заново перед импортом.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профиль изменился. Откройте файл заново перед импортом."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The profile has changed. Open the file again before importing."
           }
         }
       }
@@ -22254,6 +22526,23 @@
         }
       }
     },
+    "Существующие записи сохранятся. Повторные UUID пропускаются, даже если содержимое отличается. Избранное дополняется; текущая цель питания сохраняется.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Существующие записи сохранятся. Повторные UUID пропускаются, даже если содержимое отличается. Избранное дополняется; текущая цель питания сохраняется."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existing records will be kept. Duplicate UUIDs are skipped even when their content differs. Favorites are merged and your current nutrition goal is kept."
+          }
+        }
+      }
+    },
     "ТРЕНИРОВКА": {
       "extractionState": "manual",
       "localizations": {
@@ -22301,6 +22590,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Original license text"
+          }
+        }
+      }
+    },
+    "Текущая цель питания сохранится.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущая цель питания сохранится."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your current nutrition goal will be kept."
           }
         }
       }
@@ -22611,6 +22917,40 @@
         }
       }
     },
+    "Только питание": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только питание"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutrition only"
+          }
+        }
+      }
+    },
+    "Только тренировки": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только тренировки"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training only"
+          }
+        }
+      }
+    },
     "Трапециевидные мышцы": {
       "extractionState": "manual",
       "localizations": {
@@ -22777,6 +23117,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Workouts"
+          }
+        }
+      }
+    },
+    "Тренировки и питание": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тренировки и питание"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training and nutrition"
           }
         }
       }
@@ -24583,6 +24940,23 @@
         }
       }
     },
+    "Фотографий в файле": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фотографий в файле"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos in the file"
+          }
+        }
+      }
+    },
     "Хорошо": {
       "extractionState": "manual",
       "localizations": {
@@ -24732,6 +25106,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weekly goal: %@"
+          }
+        }
+      }
+    },
+    "Цель питания будет восстановлена.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цель питания будет восстановлена."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your nutrition goal will be restored."
           }
         }
       }

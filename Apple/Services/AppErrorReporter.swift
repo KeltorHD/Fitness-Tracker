@@ -1,14 +1,21 @@
 import FitLifeCore
 import Foundation
-import OSLog
+
+#if canImport(OSLog)
+  import OSLog
+#endif
 
 enum AppErrorReporter {
   /// Do not log localized descriptions, URLs, workout names or other private payloads.
   static func record(_ error: any Error, operation: String) {
     let diagnostic = error as NSError
-    Logger(subsystem: "FitLife", category: "Services").error(
-      "Operation \(operation, privacy: .public) failed: \(diagnostic.domain, privacy: .public), code \(diagnostic.code)"
-    )
+    #if canImport(OSLog)
+      Logger(subsystem: "FitLife", category: "Services").error(
+        "Operation \(operation, privacy: .public) failed: \(diagnostic.domain, privacy: .public), code \(diagnostic.code)"
+      )
+    #else
+      print("Operation \(operation) failed: \(diagnostic.domain), code \(diagnostic.code)")
+    #endif
   }
 
   static func message(for error: any Error, operation: String, fallback: String) -> String {

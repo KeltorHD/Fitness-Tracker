@@ -182,6 +182,7 @@ private actor GatedStateStore: TrainingSyncStateStoring {
 
 @main struct TrainingChecks {
   @MainActor static func main() async throws {
+    try await restoredNutritionSyncsAfterOfflineImport()
     try await nutritionSyncAcrossDevicesAndOfflineDeletion()
     try await exerciseLinkSyncAcrossDevicesAndOfflineDeletion()
     try await offlineDeletionAndInflightEdit()
@@ -324,6 +325,40 @@ private actor GatedStateStore: TrainingSyncStateStoring {
     await syncB.disconnect()
     print(
       "Nutrition journal: two-device sync, water edits, multiple doses, offline updates/deletions after restart and preserved supplement history passed."
+    )
+  }
+  @MainActor private static func restoredNutritionSyncsAfterOfflineImport() async throws {
+    let data = try Data(
+      contentsOf: URL(fileURLWithPath: "Tests/Server/Fixtures/nutrition-archive.json"))
+    let archive = try WorkoutArchiveCodec.decode(data)
+    let first = LocalJournal()
+    let second = LocalJournal()
+    let result = try first.roots.importArchive(archive)
+    expect(result.nutrition.addedRecords > 0)
+    let remote = RemoteJournal()
+    await remote.setOffline(true)
+    let state = MemoryTrainingSyncStateStore()
+    let offline = first.coordinator(remote, storage: state)
+    try await offline.connect("restored-account")
+    await offline.synchronizeNow()
+    expect(offline.errorMessage != nil)
+    await offline.disconnect()
+    await remote.setOffline(false)
+    let resumed = first.coordinator(remote, storage: state)
+    try await resumed.connect("restored-account")
+    await resumed.synchronizeNow()
+    let receiver = second.coordinator(remote, storage: MemoryTrainingSyncStateStore())
+    try await receiver.connect("restored-account")
+    await receiver.synchronizeNow()
+    let expected = Dictionary(
+      uniqueKeysWithValues: (archive.nutrition?.values ?? []).map { ($0.key, $0) })
+    let received = try Dictionary(
+      uniqueKeysWithValues: second.roots.nutritionSnapshot().values.map { ($0.key, $0) })
+    expect(expected == received)
+    await resumed.disconnect()
+    await receiver.disconnect()
+    print(
+      "Restored nutrition: offline file import survives sync restart and reaches a second device with photos, recipes, schedules and original IDs."
     )
   }
 

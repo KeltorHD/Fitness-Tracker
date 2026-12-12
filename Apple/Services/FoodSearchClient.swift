@@ -5,6 +5,17 @@ import Foundation
   import FoundationNetworking
 #endif
 
+/// Runs personal library matching outside MainActor; it owns no account state or cache.
+actor PersonalFoodSearchClient {
+  func search(_ query: String, products: [FoodProduct]) throws -> [FoodProduct] {
+    do { return try FoodProductSearch.search(query, products: products) } catch FoodCatalogError
+      .invalidQuery
+    {
+      throw FoodSearchError.invalidQuery
+    }
+  }
+}
+
 /// Uses the Russian catalog first; the public global catalog also works without a backend.
 struct FoodSearchClient: FoodSearching {
   let primary: (any FoodSearching)?

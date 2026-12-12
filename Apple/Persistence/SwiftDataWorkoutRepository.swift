@@ -134,8 +134,8 @@ import SwiftData
   func importArchive(_ archive: WorkoutArchive) throws -> ArchiveImportSummary {
     let plan = try ArchiveImportPlan(
       archive: archive, existingWorkouts: self.workouts(), existingTemplates: self.templates(),
-      existingBodyWeights: self.bodyWeights())
-    // Encode everything before changing the context. One save commits the entire import.
+      existingBodyWeights: self.bodyWeights(), existingNutrition: nutritionSnapshot())
+    // Validate the full plan first. One save commits training and nutrition together.
     let workouts = try plan.workouts.map { ($0.id, try JSONEncoder().encode($0)) }
     let templates = try plan.templates.map { ($0.id, try JSONEncoder().encode($0)) }
     let bodyWeights = try plan.bodyWeights.map { ($0.id, try JSONEncoder().encode($0)) }
@@ -150,6 +150,7 @@ import SwiftData
       for (id, data) in bodyWeights {
         context.insert(StoredRecord(id: id, kind: storageKind("bodyWeight"), payload: data))
       }
+      for value in plan.nutrition.additions.values { try stageTrainingValue(value) }
       try context.save()
       return plan.summary
     } catch {
@@ -261,31 +262,9 @@ import SwiftData
     ).applying(changes)
     do {
       for change in changes {
-        switch change.value {
-        case .workout(let value):
-          try stageUpsert(id: value.id, kind: "workout", data: JSONEncoder().encode(value))
-        case .template(let value):
-          try stageUpsert(id: value.id, kind: "template", data: JSONEncoder().encode(value))
-        case .bodyWeight(let value):
-          try stageUpsert(id: value.id, kind: "bodyWeight", data: JSONEncoder().encode(value))
-        case .foodEntry(let value):
-          try stageUpsert(id: value.id, kind: "foodEntry", data: JSONEncoder().encode(value))
-        case .savedFoodProduct(let value):
-          try stageUpsert(id: value.id, kind: "savedFoodProduct", data: JSONEncoder().encode(value))
-        case .foodRecipe(let value):
-          try stageUpsert(id: value.id, kind: "foodRecipe", data: JSONEncoder().encode(value))
-        case .waterEntry(let value):
-          try stageUpsert(id: value.id, kind: "waterEntry", data: JSONEncoder().encode(value))
-        case .supplementEntry(let value):
-          try stageUpsert(id: value.id, kind: "supplementEntry", data: JSONEncoder().encode(value))
-        case .supplementPlan(let value):
-          try stageUpsert(id: value.id, kind: "supplementPlan", data: JSONEncoder().encode(value))
-        case .nutritionProfile(let value):
-          try stageUpsert(id: value.id, kind: "nutritionProfile", data: JSONEncoder().encode(value))
-        case .exerciseLink(let value):
-          try stageUpsert(id: value.id, kind: "exerciseLink", data: JSONEncoder().encode(value))
-        case .heartRate: throw TrainingSyncError.invalidData
-        case nil:
+        if let value = change.value {
+          try stageTrainingValue(value)
+        } else {
           for record in try allRecords(kind: change.key.kind.rawValue)
           where record.recordID == change.key.id {
             context.delete(record)
@@ -298,6 +277,34 @@ import SwiftData
       throw error
     }
   }
+  private func stageTrainingValue(_ value: TrainingValue) throws {
+    switch value {
+    case .workout(let value):
+      try stageUpsert(id: value.id, kind: "workout", data: JSONEncoder().encode(value))
+    case .template(let value):
+      try stageUpsert(id: value.id, kind: "template", data: JSONEncoder().encode(value))
+    case .bodyWeight(let value):
+      try stageUpsert(id: value.id, kind: "bodyWeight", data: JSONEncoder().encode(value))
+    case .foodEntry(let value):
+      try stageUpsert(id: value.id, kind: "foodEntry", data: JSONEncoder().encode(value))
+    case .savedFoodProduct(let value):
+      try stageUpsert(id: value.id, kind: "savedFoodProduct", data: JSONEncoder().encode(value))
+    case .foodRecipe(let value):
+      try stageUpsert(id: value.id, kind: "foodRecipe", data: JSONEncoder().encode(value))
+    case .waterEntry(let value):
+      try stageUpsert(id: value.id, kind: "waterEntry", data: JSONEncoder().encode(value))
+    case .supplementEntry(let value):
+      try stageUpsert(id: value.id, kind: "supplementEntry", data: JSONEncoder().encode(value))
+    case .supplementPlan(let value):
+      try stageUpsert(id: value.id, kind: "supplementPlan", data: JSONEncoder().encode(value))
+    case .nutritionProfile(let value):
+      try stageUpsert(id: value.id, kind: "nutritionProfile", data: JSONEncoder().encode(value))
+    case .exerciseLink(let value):
+      try stageUpsert(id: value.id, kind: "exerciseLink", data: JSONEncoder().encode(value))
+    case .heartRate: throw TrainingSyncError.invalidData
+    }
+  }
+
 }
 
 extension SwiftDataWorkoutRepository: NutritionRepository {

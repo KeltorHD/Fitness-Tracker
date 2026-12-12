@@ -15,9 +15,15 @@ struct ArchiveTransferView: View {
           if let workout = model.workout {
             Text(workout.name).font(.headline)
           } else {
-            Text(L10n.text("Вся история тренировок, планы и записи веса", locale: locale))
+            Picker(L10n.text("Данные для экспорта", locale: locale), selection: $model.content) {
+              ForEach(ArchiveExportContent.allCases) { content in
+                Text(L10n.text(content.title, locale: locale)).tag(content)
+              }
+            }.accessibilityIdentifier("archiveExportContent")
             Text(
-              L10n.text("Питание и фотографии еды не входят в архив тренировок.", locale: locale)
+              L10n.text(
+                "Питание включает фотографии, воду, цели, избранное, продукты, рецепты и добавки. Размер файла — до 30 МБ.",
+                locale: locale)
             )
             .font(.footnote).foregroundStyle(.secondary)
           }
@@ -84,6 +90,9 @@ struct ArchiveTransferView: View {
             LabeledContent(
               L10n.text("Новых записей веса", locale: locale),
               value: "\(preview.summary.addedBodyWeights)")
+            if let nutrition = preview.archive.nutrition {
+              NutritionArchivePreviewRows(snapshot: nutrition, summary: preview.summary.nutrition)
+            }
             LabeledContent(
               L10n.text("Уже есть в приложении", locale: locale),
               value: "\(preview.summary.skippedExisting)")
@@ -114,7 +123,7 @@ struct ArchiveTransferView: View {
           } footer: {
             Text(
               L10n.text(
-                "Существующие записи сохранятся. Повторные UUID пропускаются, даже если содержимое отличается.",
+                "Существующие записи сохранятся. Повторные UUID пропускаются, даже если содержимое отличается. Избранное дополняется; текущая цель питания сохраняется.",
                 locale: locale)
             )
           }
@@ -167,6 +176,45 @@ struct ArchiveTransferView: View {
         if model.commitRequestID != nil { await model.confirmImport() }
       }
       .interactiveDismissDisabled(model.isSaving)
+    }
+  }
+}
+
+private struct NutritionArchivePreviewRows: View {
+  @Environment(\.locale) private var locale
+  let snapshot: NutritionSnapshot
+  let summary: NutritionArchiveImportSummary
+  var body: some View {
+    Group {
+      LabeledContent(
+        L10n.text("Новых записей еды", locale: locale), value: String(summary.addedEntries))
+      LabeledContent(
+        L10n.text("Новых записей воды", locale: locale), value: String(summary.addedWater))
+      LabeledContent(
+        L10n.text("Новых продуктов", locale: locale), value: String(summary.addedProducts))
+      LabeledContent(
+        L10n.text("Новых рецептов", locale: locale), value: String(summary.addedRecipes))
+      LabeledContent(
+        L10n.text("Новых приёмов добавок", locale: locale),
+        value: String(summary.addedSupplements))
+      LabeledContent(
+        L10n.text("Новых расписаний добавок", locale: locale),
+        value: String(summary.addedPlans))
+      LabeledContent(
+        L10n.text("Новых избранных продуктов", locale: locale),
+        value: String(summary.addedFavorites))
+      LabeledContent(
+        L10n.text("Фотографий в файле", locale: locale),
+        value: String(snapshot.entries.filter { $0.photo != nil }.count))
+      if snapshot.profile?.goal != nil {
+        Text(
+          L10n.text(
+            summary.addedGoal
+              ? "Цель питания будет восстановлена." : "Текущая цель питания сохранится.",
+            locale: locale)
+        )
+        .font(.footnote).foregroundStyle(.secondary)
+      }
     }
   }
 }

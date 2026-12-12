@@ -497,6 +497,7 @@ private final class FoodURLProtocol: URLProtocol {
     )
   }
   @MainActor static func main() async throws {
+    try await unifiedFoodSearch()
     try foodLibraryEditing()
     try await bundledCatalog()
     try await waterHistoryAndDailyIntakes()
@@ -683,6 +684,43 @@ private final class FoodURLProtocol: URLProtocol {
     } catch is NutritionError {}
     print(
       "Personal foods/recipes: edited labels, explicit weights, failed writes/deletes, independent history and demo isolation passed."
+    )
+  }
+  @MainActor private static func unifiedFoodSearch() async throws {
+    let source = FoodProduct(
+      id: "off:01234567", name: "Молоко", per100Units: Nutrients(calories: 50), barcode: "01234567")
+    let personal = SavedFoodProduct(product: source)
+    let recipe = FoodRecipe(
+      name: "Молочная каша", ingredients: [FoodPortion(product: personal.product)], yieldGrams: 200)
+    let other = FoodProduct(id: "usda:milk", name: "Молоко", per100Units: Nutrients(calories: 60))
+    let catalog = CatalogStub([source, other])
+    let online = CatalogStub([source])
+    let repository = MemoryNutritionRepository()
+    let diary = NutritionDiaryModel(
+      repository: repository, foodSearch: catalog, onlineFoodSearch: online)
+    precondition(diary.saveProduct(personal) && diary.saveRecipe(recipe))
+    let model = FoodSearchModel(client: catalog, onlineClient: online)
+    model.query = "мол"
+    await model.search(preferRussian: true, personal: try diary.searchableProducts())
+    precondition(model.results.count == 3 && model.results.last == other)
+    let recipeID = try recipe.product().id
+    precondition(Set(model.results.prefix(2).map(\.id)) == [personal.product.id, recipeID])
+    let onlineCalls = await online.calls
+    precondition(onlineCalls == 0)
+    await model.search(preferRussian: true, online: true, personal: try diary.searchableProducts())
+    precondition(model.results == [source] && model.searchedOnline)
+    let damagedCatalog = FoodSearchModel(client: CatalogStub([], failure: .catalogUnavailable))
+    damagedCatalog.query = "мол"
+    await damagedCatalog.search(preferRussian: true, personal: try diary.searchableProducts())
+    precondition(damagedCatalog.results.count == 2 && damagedCatalog.error != nil)
+    diary.switchWorkspace(isDemo: true)
+    let demo = try diary.searchableProducts()
+    precondition(demo.isEmpty)
+    diary.switchWorkspace(isDemo: false)
+    let restored = try diary.searchableProducts()
+    precondition(restored.count == 2)
+    print(
+      "Unified food search: personal foods/recipes before catalog, corrected barcodes, explicit online search, partial failures and workspace isolation passed."
     )
   }
   @MainActor private static func bundledCatalog() async throws {

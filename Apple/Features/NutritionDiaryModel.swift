@@ -38,7 +38,7 @@ import Observation
   @ObservationIgnored let onlineFoodSearch: any FoodSearching
   @ObservationIgnored private let now: () -> Date
   @ObservationIgnored private let personal: any NutritionRepository
-  @ObservationIgnored private var demo: MemoryNutritionRepository?
+  @ObservationIgnored private var demo: (any NutritionRepository)?
   private var repository: any NutritionRepository { demo ?? personal }
   init(
     repository: any NutritionRepository,
@@ -60,6 +60,10 @@ import Observation
       let legacy = $0.id.hasPrefix("off:") ? String($0.id.dropFirst(4)) : $0.id
       return FoodBarcode.normalized($0.barcode ?? legacy) == code
     }
+  }
+  func searchableProducts() throws -> [FoodProduct] {
+    try products.map(\.product) + recipes.map { try $0.product() }
+      + (favorites + recentProducts).map(currentProduct)
   }
   func reload() {
     do {
@@ -505,8 +509,8 @@ import Observation
       ending: selectedDate, entries: entries, water: water, calendar: calendar,
       supplements: supplements)
   }
-  func switchWorkspace(isDemo: Bool) {
-    demo = isDemo ? MemoryNutritionRepository() : nil
+  func switchWorkspace(isDemo: Bool, repository: (any NutritionRepository)? = nil) {
+    demo = isDemo ? (repository ?? MemoryNutritionRepository()) : nil
     entries = []
     goal = nil
     water = []
@@ -537,6 +541,7 @@ import Observation
   var error: String?
   @ObservationIgnored private let client: any FoodSearching
   @ObservationIgnored private let onlineClient: any FoodSearching
+  @ObservationIgnored private let personalSearch = PersonalFoodSearchClient()
   @ObservationIgnored private var generation = UUID()
   init(
     client: any FoodSearching = BundledFoodSearchClient(),
@@ -553,7 +558,7 @@ import Observation
     isLoading = false
     error = nil
   }
-  func search(preferRussian: Bool, online: Bool = false) async {
+  func search(preferRussian: Bool, online: Bool = false, personal: [FoodProduct] = []) async {
     let token = UUID()
     generation = token
     let query = query
@@ -563,13 +568,17 @@ import Observation
     results = []
     defer { if generation == token { isLoading = false } }
     do {
+      let local = try await personalSearch.search(query, products: online ? [] : personal)
+      guard generation == token, !Task.isCancelled else { return }
+      results = local
       let products = try await (online ? onlineClient : client).search(
         query, preferRussian: preferRussian)
       guard generation == token, !Task.isCancelled else { return }
-      results = products
+      results = FoodProductSearch.merging(personal: local, catalog: products)
       searched = true
     } catch {
-      guard generation == token, !Task.isCancelled else { return }
+      guard generation == token, !Task.isCancelled, !(error is CancellationError) else { return }
+      searched = !results.isEmpty
       self.error =
         (error as? FoodSearchError)?.errorDescription
         ?? "Поиск недоступен. Проверьте интернет или добавьте продукт вручную."

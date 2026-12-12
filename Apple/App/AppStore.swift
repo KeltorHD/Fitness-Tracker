@@ -92,13 +92,14 @@ import WidgetKit
       return try ArchiveImportPlan(
         archive: archive, existingWorkouts: self.repository.workouts(),
         existingTemplates: self.repository.templates(),
-        existingBodyWeights: self.repository.bodyWeights()
+        existingBodyWeights: self.repository.bodyWeights(),
+        existingNutrition: self.nutrition?.syncSnapshot() ?? NutritionSnapshot()
       ).summary
     },
     commit: { [weak self] archive in
       guard let self else { throw ArchiveFileError.unreadable }
       return try self.importArchive(archive)
-    })
+    }, workspace: { [weak self] in self?.workspaceID ?? UUID() })
 
   init(
     repository: any WorkoutRepository, health: any HealthWorkoutExporting,
@@ -287,7 +288,7 @@ import WidgetKit
       else { throw TrainingError.invalidState }
       try repository.openDemo(archive)
       isDemoMode = true
-      nutrition?.switchWorkspace(isDemo: true)
+      nutrition?.switchWorkspace(isDemo: true, repository: repository.nutritionRepository)
       tracker.disconnect()
       tracker.attach(nil)
       healthCharts.attach(nil)
@@ -376,7 +377,7 @@ import WidgetKit
   private func archiveSnapshot() throws -> WorkoutArchive {
     WorkoutArchive(
       workouts: try repository.workouts(), templates: try repository.templates(),
-      bodyWeights: try repository.bodyWeights())
+      bodyWeights: try repository.bodyWeights(), nutrition: try nutrition?.syncSnapshot())
   }
   private func trainingSnapshot() async throws -> TrainingSnapshot {
     let workouts = workouts

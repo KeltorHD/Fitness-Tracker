@@ -29,12 +29,13 @@ public struct SavedFoodProduct: Codable, Equatable, Identifiable, Sendable {
   public var id: UUID
   public var product: FoodProduct
   public init(id: UUID = UUID(), product: FoodProduct) {
+    let legacyID = product.id.hasPrefix("off:") ? String(product.id.dropFirst(4)) : product.id
     self.id = id
     self.product = FoodProduct(
       id: "personal:" + id.uuidString.lowercased(), name: product.name,
       brand: product.brand, per100Units: product.per100Units, unit: product.unit,
       imageURL: product.imageURL, sourceURL: product.sourceURL,
-      barcode: product.barcode ?? FoodBarcode.normalized(product.id), servings: product.servings)
+      barcode: product.barcode ?? FoodBarcode.normalized(legacyID), servings: product.servings)
   }
   public func validate() throws {
     guard product.id == "personal:" + id.uuidString.lowercased() else {

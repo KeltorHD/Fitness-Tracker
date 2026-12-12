@@ -55,7 +55,7 @@ struct FoodProductPicker: View {
       } footer: {
         Text(
           L10n.text(
-            "Встроенная база, недавние, избранные и ручной ввод работают без сети. Для поиска дополнительных продуктов выберите «Искать в интернете».",
+            "Поиск объединяет ваши продукты, рецепты и встроенный каталог без сети. Для дополнительных продуктов выберите «Искать в интернете».",
             locale: locale))
       }
       if let selected {
@@ -153,14 +153,14 @@ struct FoodProductPicker: View {
               L10n.text(
                 model.searchedOnline
                   ? "Продукты с полными КБЖУ не найдены. Попробуйте другое название или ручной ввод."
-                  : "Во встроенной базе ничего не найдено. Попробуйте другое название, поиск в интернете или ручной ввод.",
+                  : "Продукты и рецепты не найдены. Попробуйте другое название, поиск в интернете или ручной ввод.",
                 locale: locale))
           }
         }
         if !model.results.isEmpty {
           Section(
             L10n.text(
-              model.searchedOnline ? "Результаты из интернета" : "Встроенная база продуктов",
+              model.searchedOnline ? "Результаты из интернета" : "Продукты и рецепты",
               locale: locale)
           ) {
             ForEach(model.results) { product in
@@ -192,7 +192,12 @@ struct FoodProductPicker: View {
     )
     .task(id: searchID) {
       if searchID != nil {
-        await model.search(preferRussian: locale.identifier.hasPrefix("ru"), online: searchOnline)
+        do {
+          let personal = try diary.searchableProducts()
+          await model.search(
+            preferRussian: locale.identifier.hasPrefix("ru"), online: searchOnline,
+            personal: personal)
+        } catch { error = error.localizedDescription }
         if !Task.isCancelled, FoodBarcode.normalized(model.query) != nil, model.results.count == 1 {
           selected = model.results.first
           amount = "100"
@@ -256,10 +261,10 @@ struct FoodProductPicker: View {
     source = .search
     searchOnline = online
     submittedQuery = model.query
-    selected = online ? nil : diary.localProduct(barcode: model.query)
+    selected = nil
     amount = "100"
     servingKind = nil
-    searchID = selected == nil ? UUID() : nil
+    searchID = UUID()
   }
   private func productRow(_ snapshot: FoodProduct) -> some View {
     let product = diary.currentProduct(snapshot)

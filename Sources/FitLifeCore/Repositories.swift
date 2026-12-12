@@ -143,13 +143,17 @@ extension WorkoutRepository {
   public func importArchive(_ archive: WorkoutArchive) throws -> ArchiveImportSummary {
     let plan = try ArchiveImportPlan(
       archive: archive, existingWorkouts: workouts(), existingTemplates: templates(),
-      existingBodyWeights: bodyWeights())
+      existingBodyWeights: bodyWeights(), existingNutrition: nutritionSnapshot())
     var nextSessions = sessions
     var nextRoutines = routines
     var nextMeasurements = measurements
     for workout in plan.workouts { nextSessions[workout.id] = workout }
     for template in plan.templates { nextRoutines[template.id] = template }
     for entry in plan.bodyWeights { nextMeasurements[entry.id] = entry }
+    let nutritionChanges = try plan.nutrition.additions.values.map {
+      try TrainingChange(key: $0.key, revision: 1, value: $0)
+    }
+    try nutrition.applyTrainingChanges(nutritionChanges)
     sessions = nextSessions
     routines = nextRoutines
     measurements = nextMeasurements

@@ -2482,6 +2482,35 @@ final class FitLifeUITests: XCTestCase {
     reveal(library, in: app)
     library.tap()
     XCTAssertTrue(app.staticTexts["Гречневая каша на воде"].firstMatch.waitForExistence(timeout: 5))
+    app.navigationBars.buttons.firstMatch.tap()
+    let addAgain = app.buttons["addFood_snack"]
+    reveal(addAgain, in: app)
+    addAgain.tap()
+    app.buttons["addProduct"].tap()
+    let recipeQuery = app.textFields["foodSearch"]
+    XCTAssertTrue(recipeQuery.waitForExistence(timeout: 5))
+    recipeQuery.tap()
+    recipeQuery.typeText("гречневая каша")
+    app.buttons["searchFoods"].tap()
+    let recipeResult = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH %@", "foodProduct_recipe:")
+    ).firstMatch
+    XCTAssertTrue(recipeResult.waitForExistence(timeout: 5))
+  }
+
+  @MainActor func testNutritionOpensArchiveTransferWithNutritionExportSelected() {
+    let app = launch()
+    let nutrition = app.segmentedControls["diarySection"].buttons["Питание"]
+    XCTAssertTrue(nutrition.waitForExistence(timeout: 10))
+    nutrition.tap()
+    let transfer = app.buttons["nutritionArchiveTransfer"]
+    reveal(transfer, in: app)
+    transfer.tap()
+    XCTAssertTrue(app.buttons["archiveExportContent"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["exportArchive"].isEnabled)
+    XCTAssertTrue(app.buttons["chooseArchive"].isEnabled)
+    app.buttons["Готово"].tap()
+    XCTAssertTrue(transfer.waitForExistence(timeout: 5))
   }
 
   @MainActor func testDiaryCanLogManualFoodWithoutNetwork() {

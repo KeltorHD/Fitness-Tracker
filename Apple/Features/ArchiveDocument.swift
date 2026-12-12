@@ -8,18 +8,11 @@ extension UTType {
     exportedAs: WorkoutArchive.formatIdentifier, conformingTo: .json)
 }
 
-enum ArchiveExportFormat: String, CaseIterable, Identifiable, Sendable {
-  case fitLife, json
-  var id: Self { self }
-  var title: String { self == .json ? "JSON (.json)" : "FitLife (.fitlife)" }
+extension ArchiveExportFormat {
   var contentType: UTType { self == .json ? .json : .fitLife }
 }
 
-struct ArchiveDocument: Transferable, Sendable {
-  let archive: WorkoutArchive
-  let files: any ArchiveFileHandling
-  let format: ArchiveExportFormat
-
+extension ArchiveDocument: Transferable {
   static var transferRepresentation: some TransferRepresentation {
     DataRepresentation(exportedContentType: .fitLife) { document in
       try await document.files.encode(document.archive)
