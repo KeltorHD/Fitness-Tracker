@@ -279,6 +279,14 @@ public sealed class TrainingStorage(BackupDbContext database, ILogger<TrainingSt
                 await ImportAsync(TrainingKinds.Workout, archive.Workouts.Select(x => (x.Id, TrainingJson.Element(x))));
                 await ImportAsync(TrainingKinds.Template, archive.Templates.Select(x => (x.Id, TrainingJson.Element(x))));
                 await ImportAsync(TrainingKinds.BodyWeight, archive.BodyWeights.Select(x => (x.Id, TrainingJson.Element(x))));
+                if (archive.Nutrition is { } nutrition)
+                {
+                    foreach (var mutation in NutritionArchiveValidation.Mutations(nutrition))
+                    {
+                        await ApplyLockedAsync(owner, mutation, cancellationToken);
+                        database.ChangeTracker.Clear();
+                    }
+                }
                 var account = await database.TrainingOwners.SingleOrDefaultAsync(x => x.OwnerId == owner, cancellationToken);
                 if (account is null) { account = new TrainingOwner { OwnerId = owner }; database.TrainingOwners.Add(account); }
                 account.ImportedBackupId = backup.Id;
@@ -316,5 +324,7 @@ public sealed class TrainingStorage(BackupDbContext database, ILogger<TrainingSt
         public required List<WorkoutData> Workouts { get; init; }
         public required List<TemplateData> Templates { get; init; }
         public required List<BodyWeightData> BodyWeights { get; init; }
+        /// <summary>Дополнительный раздел питания; прежние v4 архивы остаются допустимыми.</summary>
+        public NutritionArchiveData? Nutrition { get; init; }
     }
 }

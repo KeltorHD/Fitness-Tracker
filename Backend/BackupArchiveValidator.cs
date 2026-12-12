@@ -27,9 +27,12 @@ internal static class BackupArchiveValidator
                 !Array(root, "workouts", 10000) || !Array(root, "templates", 1000) ||
                 !Array(root, "bodyWeights", 10000))
                 throw new BackupException(400, "invalid_archive");
+            if (root.TryGetProperty("nutrition", out var nutrition) && nutrition.ValueKind != JsonValueKind.Null)
+                NutritionArchiveValidation.Mutations(TrainingJson.Read<NutritionArchiveData>(nutrition));
             return number;
         }
         catch (JsonException) { throw new BackupException(400, "invalid_archive"); }
+        catch (TrainingException) { throw new BackupException(400, "invalid_archive"); }
     }
 
     /// <summary>Проверяет наличие массива и максимальное количество записей.</summary>

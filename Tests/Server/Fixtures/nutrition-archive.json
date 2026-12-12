@@ -1,0 +1,345 @@
+{
+  "bodyWeights" : [
+
+  ],
+  "exportedAt" : 1700000000.125,
+  "format" : "com.fitlife.archive",
+  "nutrition" : {
+    "entries" : [
+      {
+        "date" : 1700000000.125,
+        "id" : "00000000-0000-0000-0000-000000000101",
+        "isSavedMeal" : true,
+        "meal" : "lunch",
+        "note" : "Заметка",
+        "photo" : "/9j/AAECAw==",
+        "portions" : [
+          {
+            "amount" : 123.456789,
+            "id" : "00000000-0000-0000-0000-000000000102",
+            "product" : {
+              "barcode" : "12345678",
+              "brand" : "Бренд",
+              "id" : "off:12345678",
+              "imageURL" : "https://example.com/product.jpg",
+              "name" : "Продукт",
+              "per100Units" : {
+                "calories" : 240,
+                "carbohydrates" : 12,
+                "fat" : 10,
+                "protein" : 20
+              },
+              "sourceURL" : "https://example.com/product",
+              "unit" : "grams"
+            }
+          }
+        ],
+        "title" : "Обед"
+      },
+      {
+        "date" : 1700000000.125,
+        "id" : "00000000-0000-0000-0000-000000000205",
+        "isSavedMeal" : false,
+        "meal" : "lunch",
+        "note" : "",
+        "portions" : [
+          {
+            "amount" : 375,
+            "id" : "00000000-0000-0000-0000-000000000204",
+            "product" : {
+              "brand" : "",
+              "id" : "recipe:00000000-0000-0000-0000-000000000203",
+              "name" : "Каша",
+              "per100Units" : {
+                "calories" : 50,
+                "carbohydrates" : 7.5,
+                "fat" : 1,
+                "protein" : 2.5
+              },
+              "servings" : [
+                {
+                  "amount" : 250,
+                  "kind" : "serving"
+                }
+              ],
+              "unit" : "grams"
+            },
+            "servingKind" : "serving"
+          }
+        ],
+        "title" : "Обед"
+      }
+    ],
+    "plans" : [
+      {
+        "enabled" : true,
+        "endDate" : 1701814400.125,
+        "id" : "00000000-0000-0000-0000-000000000103",
+        "intervalDays" : 1,
+        "prototype" : {
+          "amount" : 30.123456789,
+          "date" : 1700000000.125,
+          "id" : "00000000-0000-0000-0000-000000000103",
+          "includesNutrition" : true,
+          "kind" : "protein",
+          "name" : "Протеин",
+          "note" : "Состав с упаковки",
+          "nutritionPerBasis" : {
+            "calories" : 380,
+            "carbohydrates" : 9,
+            "fat" : 5,
+            "protein" : 75
+          },
+          "schemaVersion" : 1,
+          "unit" : "grams"
+        },
+        "recurrence" : "weekdays",
+        "remindersEnabled" : true,
+        "startDate" : 1700000000.125,
+        "timeZoneID" : "Europe/Moscow",
+        "times" : [
+          540,
+          1200
+        ],
+        "weekdays" : [
+          2,
+          4,
+          6
+        ]
+      }
+    ],
+    "products" : [
+      {
+        "id" : "00000000-0000-0000-0000-000000000201",
+        "product" : {
+          "barcode" : "12345678",
+          "brand" : "Бренд",
+          "id" : "personal:00000000-0000-0000-0000-000000000201",
+          "name" : "Продукт",
+          "per100Units" : {
+            "calories" : 200,
+            "carbohydrates" : 30,
+            "fat" : 4,
+            "protein" : 10
+          },
+          "servings" : [
+            {
+              "amount" : 50,
+              "kind" : "piece"
+            },
+            {
+              "amount" : 500,
+              "kind" : "pack"
+            }
+          ],
+          "sourceURL" : "https://world.openfoodfacts.org/product/12345678",
+          "unit" : "grams"
+        }
+      }
+    ],
+    "profile" : {
+      "favorites" : [
+        {
+          "barcode" : "12345678",
+          "brand" : "Бренд",
+          "id" : "off:12345678",
+          "imageURL" : "https://example.com/product.jpg",
+          "name" : "Продукт",
+          "per100Units" : {
+            "calories" : 240,
+            "carbohydrates" : 12,
+            "fat" : 10,
+            "protein" : 20
+          },
+          "sourceURL" : "https://example.com/product",
+          "unit" : "grams"
+        }
+      ],
+      "goal" : {
+        "calories" : 2350,
+        "carbohydrates" : 250,
+        "fat" : 80,
+        "protein" : 120,
+        "waterMilliliters" : 2000
+      },
+      "id" : "9E0850AF-6D21-54E8-9EEF-E022282E9C05"
+    },
+    "recipes" : [
+      {
+        "id" : "00000000-0000-0000-0000-000000000203",
+        "ingredients" : [
+          {
+            "amount" : 250,
+            "id" : "00000000-0000-0000-0000-000000000202",
+            "product" : {
+              "barcode" : "12345678",
+              "brand" : "Бренд",
+              "id" : "personal:00000000-0000-0000-0000-000000000201",
+              "name" : "Продукт",
+              "per100Units" : {
+                "calories" : 200,
+                "carbohydrates" : 30,
+                "fat" : 4,
+                "protein" : 10
+              },
+              "servings" : [
+                {
+                  "amount" : 50,
+                  "kind" : "piece"
+                },
+                {
+                  "amount" : 500,
+                  "kind" : "pack"
+                }
+              ],
+              "sourceURL" : "https://world.openfoodfacts.org/product/12345678",
+              "unit" : "grams"
+            },
+            "servingKind" : "pack"
+          }
+        ],
+        "name" : "Каша",
+        "note" : "Вес после приготовления",
+        "servingCount" : 4,
+        "yieldGrams" : 1000
+      }
+    ],
+    "supplements" : [
+      {
+        "amount" : 30.123456789,
+        "date" : 1700000300.125,
+        "id" : "853CE09A-E9A3-5C0C-BA59-43730B6FFE86",
+        "includesNutrition" : true,
+        "kind" : "protein",
+        "name" : "Протеин",
+        "note" : "Состав с упаковки",
+        "nutritionPerBasis" : {
+          "calories" : 380,
+          "carbohydrates" : 9,
+          "fat" : 5,
+          "protein" : 75
+        },
+        "planID" : "00000000-0000-0000-0000-000000000103",
+        "scheduledFor" : 1700000000.125,
+        "schemaVersion" : 1,
+        "unit" : "grams"
+      },
+      {
+        "amount" : 1.25,
+        "date" : 1700000000.125,
+        "id" : "00000000-0000-0000-0000-00000000010A",
+        "includesNutrition" : true,
+        "kind" : "other",
+        "name" : "Добавка",
+        "note" : "",
+        "nutritionPerBasis" : {
+          "calories" : 1,
+          "carbohydrates" : 0,
+          "fat" : 0,
+          "protein" : 0.5
+        },
+        "schemaVersion" : 1,
+        "unit" : "grams"
+      },
+      {
+        "amount" : 1.25,
+        "date" : 1700000000.125,
+        "id" : "00000000-0000-0000-0000-00000000010F",
+        "includesNutrition" : true,
+        "kind" : "other",
+        "name" : "Добавка",
+        "note" : "",
+        "nutritionPerBasis" : {
+          "calories" : 1,
+          "carbohydrates" : 0,
+          "fat" : 0,
+          "protein" : 0.5
+        },
+        "schemaVersion" : 1,
+        "unit" : "tablets"
+      },
+      {
+        "amount" : 1.25,
+        "date" : 1700000000.125,
+        "id" : "00000000-0000-0000-0000-00000000010B",
+        "includesNutrition" : true,
+        "kind" : "other",
+        "name" : "Добавка",
+        "note" : "",
+        "nutritionPerBasis" : {
+          "calories" : 1,
+          "carbohydrates" : 0,
+          "fat" : 0,
+          "protein" : 0.5
+        },
+        "schemaVersion" : 1,
+        "unit" : "milligrams"
+      },
+      {
+        "amount" : 1.25,
+        "date" : 1700000000.125,
+        "id" : "00000000-0000-0000-0000-00000000010E",
+        "includesNutrition" : true,
+        "kind" : "other",
+        "name" : "Добавка",
+        "note" : "",
+        "nutritionPerBasis" : {
+          "calories" : 1,
+          "carbohydrates" : 0,
+          "fat" : 0,
+          "protein" : 0.5
+        },
+        "schemaVersion" : 1,
+        "unit" : "capsules"
+      },
+      {
+        "amount" : 1.25,
+        "date" : 1700000000.125,
+        "id" : "00000000-0000-0000-0000-00000000010D",
+        "includesNutrition" : true,
+        "kind" : "other",
+        "name" : "Добавка",
+        "note" : "",
+        "nutritionPerBasis" : {
+          "calories" : 1,
+          "carbohydrates" : 0,
+          "fat" : 0,
+          "protein" : 0.5
+        },
+        "schemaVersion" : 1,
+        "unit" : "servings"
+      },
+      {
+        "amount" : 1.25,
+        "date" : 1700000000.125,
+        "id" : "00000000-0000-0000-0000-00000000010C",
+        "includesNutrition" : true,
+        "kind" : "other",
+        "name" : "Добавка",
+        "note" : "",
+        "nutritionPerBasis" : {
+          "calories" : 1,
+          "carbohydrates" : 0,
+          "fat" : 0,
+          "protein" : 0.5
+        },
+        "schemaVersion" : 1,
+        "unit" : "milliliters"
+      }
+    ],
+    "water" : [
+      {
+        "date" : 1700000000.125,
+        "id" : "00000000-0000-0000-0000-000000000104",
+        "milliliters" : 250.25
+      }
+    ]
+  },
+  "templates" : [
+
+  ],
+  "version" : 4,
+  "workouts" : [
+
+  ]
+}
